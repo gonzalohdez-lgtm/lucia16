@@ -74,7 +74,7 @@ function Advent() {
         <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/40 p-4" onClick={() => setLocked(null)}>
           <div className="w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-xl" onClick={(e) => e.stopPropagation()}>
             <p className="text-5xl">🔒</p>
-            <p className="mt-4 text-lg">{locked === 0 ? "La primera casilla se abre el 29 de noviembre a las 11:35 (hora de España peninsular)." : `Esta casilla se abre el ${locked + 1} de diciembre a las 00:00 (hora de Madrid).`}</p>
+            <p className="mt-4 text-lg">{locked === 0 ? "La primera casilla se abre el 29 de noviembre a las 11:40 (hora de España peninsular)." : `Esta casilla se abre el ${locked + 1} de diciembre a las 00:00 (hora de Madrid).`}</p>
             <p className="mt-1 text-sm text-muted-foreground">Un poquito de paciencia 🩵</p>
             <button onClick={() => setLocked(null)} className="pill-button mt-6 border border-border">Vale</button>
           </div>
