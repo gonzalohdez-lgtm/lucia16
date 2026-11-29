@@ -28,7 +28,7 @@ export function areDaysUnlocked() {
 /** Día del calendario disponible según la hora peninsular española. */
 export function isDayOpen(day: number, now = new Date()) {
   if (!Number.isInteger(day) || day < 1 || day > 21) return false;
-  // Apertura especial de prueba: casilla 1 el 29 de noviembre de 2026 a las 11:35 (España peninsular, UTC+1).
+  // Apertura especial de prueba: casilla 1 el 29 de noviembre de 2026 a las 11:40 (España peninsular, UTC+1).
   if (day === 1) {
     return now.getTime() >= Date.parse("2026-11-29T11:40:00+01:00");
   }
