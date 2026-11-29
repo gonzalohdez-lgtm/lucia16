@@ -25,10 +25,14 @@ export function areDaysUnlocked() {
   return typeof window !== "undefined" && localStorage.getItem(DAYS_KEY) === "1";
 }
 
-/** Día del calendario disponible: 1–21 de diciembre de 2026 (hora de Madrid). */
+/** Día del calendario disponible según la hora peninsular española. */
 export function isDayOpen(day: number, now = new Date()) {
   if (!Number.isInteger(day) || day < 1 || day > 21) return false;
-  // Madrid está en UTC+1 durante diciembre de 2026.
+  // Apertura especial de prueba: casilla 1 el 29 de noviembre de 2026 a las 11:15 (España peninsular, UTC+1).
+  if (day === 1) {
+    return now.getTime() >= Date.parse("2026-11-29T11:15:00+01:00");
+  }
+  // Las demás casillas se abren a medianoche de su día de diciembre de 2026 (UTC+1).
   const midnight = Date.parse(`2026-12-${String(day).padStart(2, "0")}T00:00:00+01:00`);
   return now.getTime() >= midnight;
 }
