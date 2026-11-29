@@ -25,7 +25,16 @@ describe("máquina del día 13", () => {
     const ball = clawPrizes.find(p => p.question === city);
     expect(ball?.kind).toBe("Vale");
     expect(ball?.name).toBe("Vale por un regalo que te tengo que dar");
-    expect(ballNumber(ball!.id)).toBe(5);
+    expect(ball).toBeDefined();
+    if (!ball) throw new Error("Falta la bola de la ciudad");
+    expect(ballNumber(ball.id)).toBe(7);
+    expect(ball.photo).toBeUndefined();
+    expect(questionForBall(ball.id)?.q).toBe("¿A qué ciudad quiere viajar Gonzalo con Lucía?");
+  });
+  it("conserva el deseo anterior en la bola 5", () => {
+    const ball = clawPrizes.find(p => ballNumber(p.id) === 5);
+    expect(ball?.kind).toBe("Vale");
+    expect(ball?.name).toBe("Un deseo a elegir");
   });
   it("la pregunta de la comida favorita de Lucía ofrece las opciones nuevas", () => {
     const food = clawQuestions.find(q => q.q === "¿Cuál es la comida favorita de Lucía?");
