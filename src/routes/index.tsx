@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { days, dayIcons } from "@/lib/days";
-import { isDayOpen, DAY_UNLOCK_MODE, areDaysUnlocked, markDaysUnlocked, checkPassword } from "@/lib/secret";
+import { isDayOpen } from "@/lib/secret";
 import { DayContent } from "@/components/DayContent";
 import { RiverScene } from "@/components/RiverScene";
 import { Button } from "@/components/ui/button";
@@ -25,31 +25,26 @@ function Advent() {
   const [selected, setSelected] = useState<number | null>(null);
   const [river, setRiver] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
-  const [preview, setPreview] = useState(false);
-  const [askFor, setAskFor] = useState<number | null>(null);
-  const [pass, setPass] = useState("");
-  const [passError, setPassError] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const [locked, setLocked] = useState<number | null>(null);
 
   useEffect(() => {
-    setNow(new Date());
-    setPreview(areDaysUnlocked());
+    const refresh = () => setNow(new Date());
+    refresh();
+    const timer = window.setInterval(refresh, 1000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
   }, []);
 
   const closeRiver = useCallback(() => setRiver(false), []);
   const isAvailable = (i: number) =>
-    DAY_UNLOCK_MODE === "password" ? preview : !!(now && isDayOpen(i + 1, now));
+    !!(now && isDayOpen(i + 1, now));
   const open = (i: number) => {
-    if (isAvailable(i)) setSelected(i);
-    else if (DAY_UNLOCK_MODE === "password") { setPass(""); setPassError(false); setAskFor(i); }
+    if (isDayOpen(i + 1, new Date())) setSelected(i);
     else setLocked(i);
-  };
-  const submitPass = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (checkPassword(pass)) {
-      markDaysUnlocked(); setPreview(true); setSelected(askFor); setAskFor(null);
-    } else setPassError(true);
   };
 
   return (
@@ -79,25 +74,10 @@ function Advent() {
         <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/40 p-4" onClick={() => setLocked(null)}>
           <div className="w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-xl" onClick={(e) => e.stopPropagation()}>
             <p className="text-5xl">🔒</p>
-            <p className="mt-4 text-lg">Esta casilla se abre el {locked + 1} de diciembre.</p>
+            <p className="mt-4 text-lg">Esta casilla se abre el {locked + 1} de diciembre a las 00:00 (hora de Madrid).</p>
             <p className="mt-1 text-sm text-muted-foreground">Un poquito de paciencia 🩵</p>
             <button onClick={() => setLocked(null)} className="pill-button mt-6 border border-border">Vale</button>
           </div>
-        </div>
-      )}
-
-      {askFor !== null && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/40 p-4" onClick={() => setAskFor(null)}>
-          <form onSubmit={submitPass} className="w-full max-w-sm space-y-4 rounded-3xl bg-card p-6 text-center shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <p className="text-5xl">🔒</p>
-            <p className="text-lg">Día {askFor + 1}: hace falta la contraseña.</p>
-            <input autoFocus type="password" value={pass} onChange={(e) => { setPass(e.target.value); setPassError(false); }} placeholder="Contraseña" className="w-full rounded-full border border-border bg-background px-5 py-3 outline-none focus:ring-2 focus:ring-ring" />
-            {passError && <p className="text-sm text-destructive">Esa no es… prueba otra vez 🩵</p>}
-            <div className="flex justify-center gap-2">
-              <button type="button" onClick={() => setAskFor(null)} className="pill-button border border-border">Cancelar</button>
-              <button type="submit" className="pill-button pill-dark">Entrar</button>
-            </div>
-          </form>
         </div>
       )}
 
