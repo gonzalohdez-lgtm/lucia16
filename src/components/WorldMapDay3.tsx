@@ -259,8 +259,8 @@ export function WorldMapDay3() {
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => changeSelected("scale", .12)} className="rounded-lg bg-white py-2 text-xs font-semibold"><Plus size={14} className="mr-1 inline"/> Tamaño</button>
                 <button type="button" onClick={() => changeSelected("scale", -.12)} className="rounded-lg bg-white py-2 text-xs font-semibold"><Minus size={14} className="mr-1 inline"/> Tamaño</button>
-                <button type="button" onClick={() => changeSelected("rotation", -15)} className="rounded-lg bg-white py-2 text-xs font-semibold"><RotateCcw size={14} className="mr-1 inline"/> Girar -</button>
-                <button type="button" onClick={() => changeSelected("rotation", 15)} className="rounded-lg bg-white py-2 text-xs font-semibold"><RotateCw size={14} className="mr-1 inline"/> Girar +</button>
+                <button type="button" onClick={() => changeSelected("rotation", -5)} className="rounded-lg bg-white py-2 text-xs font-semibold"><RotateCcw size={14} className="mr-1 inline"/> Girar -</button>
+                <button type="button" onClick={() => changeSelected("rotation", 5)} className="rounded-lg bg-white py-2 text-xs font-semibold"><RotateCw size={14} className="mr-1 inline"/> Girar +</button>
               </div>
               <button type="button" onClick={removeSelected} className="mt-2 w-full rounded-lg bg-white py-2 text-xs font-semibold text-rose-600"><Trash2 size={14} className="mr-1 inline"/> Eliminar sticker</button>
             </div> : <div className="mt-5 rounded-2xl border border-dashed border-rose-200 p-3 text-center text-xs text-slate-500">Selecciona un sticker de la foto para cambiar su tamaño, girarlo o eliminarlo.</div>}
