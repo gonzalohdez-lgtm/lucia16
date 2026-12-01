@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Day } from "@/lib/days";
 import { JigsawPuzzle } from "@/components/JigsawPuzzle";
+import { WorldMapDay3 } from "@/components/WorldMapDay3";
 import { WrappedDay12 } from "@/components/WrappedDay12";
 import { VogueDay17 } from "@/components/VogueDay17";
 import { PhotoDates } from "@/components/PhotoDates";
@@ -31,6 +32,7 @@ export function DayContent({ day, onLastSurprise }: { day: Day; onLastSurprise: 
 
 function render(day: Day, onLastSurprise: () => void) {
   switch (day.type) {
+    case "worldmap": return <WorldMapDay3 />;
     case "wrapped": return <WrappedDay12 />;
     case "vogue": return <VogueDay17 />;
     case "message": return <p className="whitespace-pre-line text-lg leading-relaxed">{day.text}</p>;
