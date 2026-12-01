@@ -60,7 +60,7 @@ export function WorldMapDay3() {
     updateStickers(stickers.map((s) => s.id === id ? { ...s, x, y } : s));
   };
 
-  const startDrag = (event, item) => {
+  const startTrayDrag = (event, emoji) => {\n    event.preventDefault();\n    saveHistory();\n    const item = { id: uid(), emoji, x: 50, y: 50, scale: 1, rotation: 0 };\n    updateStickers([...stickers, item]);\n    setSelectedSticker(item.id);\n    dragRef.current = { id: item.id };\n    event.currentTarget.setPointerCapture?.(event.pointerId);\n  };\n\n  const startDrag = (event, item) => {
     event.preventDefault();
     event.stopPropagation();
     saveHistory();
@@ -201,7 +201,7 @@ export function WorldMapDay3() {
             </button>
           ).map((node, i) => {
             const d = destinations[i];
-            return <div key={d.id} style={{ left: `${d.x}%`, top: `${d.y}%` }} className="absolute">{node}</div>;
+            return <div key={d.id} style={{ left: `${d.x}%`, top: `${d.y}%` }} className="absolute -translate-x-1/2 -translate-y-1/2">{node}</div>;
           })}
           <div className="absolute bottom-3 left-3 rounded-full border border-white/70 bg-white/80 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-slate-600 backdrop-blur">✦ NUESTRO MAPA · 2026</div>
         </div>
@@ -217,7 +217,7 @@ export function WorldMapDay3() {
   }
 
   return (
-    <div className="fixed inset-0 z-[120] overflow-y-auto bg-[#f7f1ed] text-slate-800">
+    <div onPointerMove={moveSticker} onPointerUp={finishDrag} onPointerCancel={finishDrag} className="fixed inset-0 z-[120] overflow-y-auto bg-[#f7f1ed] text-slate-800">
       <div className="mx-auto min-h-full w-full max-w-7xl px-3 pb-8 pt-4 sm:px-6 sm:pt-6">
         <header className="mb-4 flex items-center justify-between gap-3">
           <button type="button" onClick={() => { setActive(null); setSelectedSticker(null); }} className="inline-flex items-center gap-2 rounded-full border border-white bg-white/80 px-4 py-2 text-sm font-semibold shadow-sm"><ArrowLeft size={16}/> Mapa</button>
@@ -227,7 +227,7 @@ export function WorldMapDay3() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_290px]">
           <section className="min-w-0">
             <div className="mb-3 text-center sm:text-left"><p className="text-xs font-semibold tracking-[.25em] text-rose-400">{country.landmark.toUpperCase()}</p><h2 className="mt-1 font-serif text-3xl sm:text-4xl">{country.name}, contigo</h2><p className="mt-1 text-sm text-slate-500">{country.line}</p></div>
-            <div ref={stageRef} onPointerMove={moveSticker} onPointerUp={finishDrag} onPointerCancel={finishDrag} onClick={() => setSelectedSticker(null)} className="relative mx-auto aspect-[4/3] w-full max-w-4xl overflow-hidden rounded-[1.4rem] border-4 border-white bg-gradient-to-br from-[#d6e5e5] via-[#d7c5bd] to-[#758d9b] shadow-xl touch-none">
+            <div ref={stageRef} onClick={() => setSelectedSticker(null)} className="relative mx-auto aspect-[4/3] w-full max-w-4xl overflow-hidden rounded-[1.4rem] border-4 border-white bg-gradient-to-br from-[#d6e5e5] via-[#d7c5bd] to-[#758d9b] shadow-xl touch-none">
               {photo ? <img src={photo} alt={`Foto de recuerdo en ${country.name}`} className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,.6),transparent_35%),linear-gradient(140deg,#d9e8e5,#c6b7b2_55%,#6f8490)] text-center"><span className="text-6xl drop-shadow sm:text-8xl">{country.flag}</span><p className="mt-4 font-serif text-3xl text-white drop-shadow-lg sm:text-5xl">{country.name}</p><p className="mt-2 rounded-full bg-white/35 px-4 py-1 text-xs text-white backdrop-blur">Sube una foto vuestra para personalizar este destino</p></div>}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/35 to-transparent p-4 text-right text-xs font-medium tracking-widest text-white/90">L ♥ G · PASAPORTE DE RECUERDOS</div>
               {stickers.map((s) => <button key={s.id} type="button" onPointerDown={(e) => startDrag(e, s)} onClick={(e) => { e.stopPropagation(); setSelectedSticker(s.id); }} style={{ left: `${s.x}%`, top: `${s.y}%`, transform: `translate(-50%,-50%) rotate(${s.rotation}deg) scale(${s.scale})` }} className={`absolute z-10 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-xl p-1 text-4xl drop-shadow-md sm:text-6xl ${selectedSticker === s.id ? "outline outline-2 outline-white outline-offset-2" : ""}`} aria-label={`Sticker ${s.emoji}`}>{s.emoji}</button>)}
@@ -244,7 +244,7 @@ export function WorldMapDay3() {
           <aside className="rounded-[1.4rem] border border-white bg-white/85 p-4 shadow-sm">
             <div className="flex items-center justify-between"><div><p className="text-xs font-semibold tracking-[.2em] text-rose-400">STICKER STUDIO</p><h3 className="font-serif text-2xl">¡A decorar!</h3></div><span className="text-2xl">✦</span></div>
             <p className="mt-2 text-xs leading-relaxed text-slate-500">Toca un sticker para añadirlo. Después, arrástralo sobre la foto y selecciónalo para editarlo.</p>
-            <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-4 lg:grid-cols-3">{country.stickers.map((emoji, i) => <button key={`${emoji}-${i}`} type="button" onClick={() => addSticker(emoji)} className="grid aspect-square place-items-center rounded-xl border border-rose-100 bg-rose-50/70 text-3xl transition hover:scale-105 hover:bg-rose-100 active:scale-95">{emoji}</button>)}</div>
+            <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-4 lg:grid-cols-3">{country.stickers.map((emoji, i) => <button key={`${emoji}-${i}`} type="button" onPointerDown={(e) => startTrayDrag(e, emoji)} className="grid aspect-square place-items-center rounded-xl border border-rose-100 bg-rose-50/70 text-3xl transition hover:scale-105 hover:bg-rose-100 active:scale-95">{emoji}</button>)}</div>
             {chosen ? <div className="mt-5 rounded-2xl bg-[#f8eeeb] p-3">
               <p className="text-xs font-bold tracking-wider text-rose-500">STICKER SELECCIONADO</p><p className="my-2 text-center text-4xl">{chosen.emoji}</p>
               <div className="grid grid-cols-2 gap-2">
