@@ -244,7 +244,7 @@ export function WorldMapDay3() {
           <aside className="rounded-[1.4rem] border border-white bg-white/85 p-4 shadow-sm">
             <div className="flex items-center justify-between"><div><p className="text-xs font-semibold tracking-[.2em] text-rose-400">STICKER STUDIO</p><h3 className="font-serif text-2xl">¡A decorar!</h3></div><span className="text-2xl">✦</span></div>
             <p className="mt-2 text-xs leading-relaxed text-slate-500">Toca un sticker para añadirlo. Después, arrástralo sobre la foto y selecciónalo para editarlo.</p>
-            <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-4 lg:grid-cols-3">{country.stickers.map((emoji, i) => <button key={`${emoji}-${i}`} type="button" onPointerDown={(e) => startTrayDrag(e, emoji)} className="grid aspect-square place-items-center rounded-xl border border-rose-100 bg-rose-50/70 text-3xl transition hover:scale-105 hover:bg-rose-100 active:scale-95">{emoji}</button>)}</div>
+            <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-4 lg:grid-cols-3">{country.stickers.map((emoji, i) => <button key={`${emoji}-${i}`} type="button" onPointerDown={(e) => startTrayDrag(e, emoji)} className="grid aspect-square touch-none place-items-center rounded-xl border border-rose-100 bg-rose-50/70 text-3xl transition hover:scale-105 hover:bg-rose-100 active:scale-95">{emoji}</button>)}</div>
             {chosen ? <div className="mt-5 rounded-2xl bg-[#f8eeeb] p-3">
               <p className="text-xs font-bold tracking-wider text-rose-500">STICKER SELECCIONADO</p><p className="my-2 text-center text-4xl">{chosen.emoji}</p>
               <div className="grid grid-cols-2 gap-2">
