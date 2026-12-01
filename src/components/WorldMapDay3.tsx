@@ -60,7 +60,17 @@ export function WorldMapDay3() {
     updateStickers(stickers.map((s) => s.id === id ? { ...s, x, y } : s));
   };
 
-  const startTrayDrag = (event, emoji) => {\n    event.preventDefault();\n    saveHistory();\n    const item = { id: uid(), emoji, x: 50, y: 50, scale: 1, rotation: 0 };\n    updateStickers([...stickers, item]);\n    setSelectedSticker(item.id);\n    dragRef.current = { id: item.id };\n    event.currentTarget.setPointerCapture?.(event.pointerId);\n  };\n\n  const startDrag = (event, item) => {
+  const startTrayDrag = (event, emoji) => {
+    event.preventDefault();
+    saveHistory();
+    const item = { id: uid(), emoji, x: 50, y: 50, scale: 1, rotation: 0 };
+    updateStickers([...stickers, item]);
+    setSelectedSticker(item.id);
+    dragRef.current = { id: item.id };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const startDrag = (event, item) => {
     event.preventDefault();
     event.stopPropagation();
     saveHistory();
