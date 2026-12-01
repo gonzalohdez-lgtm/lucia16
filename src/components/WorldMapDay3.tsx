@@ -84,7 +84,7 @@ export function WorldMapDay3() {
   const changeSelected = (key, amount) => {
     if (!chosen) return;
     saveHistory();
-    updateStickers(stickers.map((s) => s.id === chosen.id ? { ...s, [key]: key === "scale" ? Math.max(0.45, Math.min(2.5, s.scale + amount)) : s.rotation + amount } : s));
+    updateStickers(stickers.map((s) => s.id === chosen.id ? { ...s, [key]: key === "scale" ? Math.max(0.1, s.scale + amount) : s.rotation + amount } : s));
   };
 
   const removeSelected = () => {
