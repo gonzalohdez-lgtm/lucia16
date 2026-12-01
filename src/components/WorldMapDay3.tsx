@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, Download, RotateCcw, RotateCw, Trash2, Undo2, Upload, Plus, Minus, MapPin } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowLeft, Download, RotateCcw, RotateCw, Trash2, Undo2, Upload, Plus, Minus } from "lucide-react";
 
 const destinations = [
   { id: "fr", name: "Francia", flag: "🇫🇷", x: 48, y: 30, landmark: "La ciudad de las luces", line: "Un paseo por París, una baguette y tú. El plan perfecto.", stickers: ["🥖", "🗼", "🥸", "🧀", "🧑‍🎨", "❤️", "🕶️"] },
@@ -195,7 +195,7 @@ export function WorldMapDay3() {
             <g fill="none" stroke="#fff" strokeWidth="2" opacity=".55"><path d="M0 216h1000M0 433h1000M250 0v650M500 0v650M750 0v650"/></g>
           </svg>
           {destinations.map((d) => (
-            <button key={d.id} type="button" onClick={() => openCountry(d.id)} title={d.name} aria-label={`Abrir ${d.name}`} className="group absolute z-10 -translate-x-1/2 -translate-y-1/2">
+            <button key={d.id} type="button" onClick={() => openCountry(d.id)} title={d.name} aria-label={`Abrir ${d.name}`} className="group relative z-10">
               <span className="relative grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-white/90 text-xl shadow-lg transition duration-300 group-hover:scale-125 group-focus-visible:scale-125">{d.flag}<i className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-rose-400" /></span>
               <span className="mt-1 block whitespace-nowrap rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-slate-700 shadow-sm">{d.name}</span>
             </button>
