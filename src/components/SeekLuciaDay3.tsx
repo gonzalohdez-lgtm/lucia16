@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, RotateCcw, Search } from "lucide-react";
 
 const targets = [
-  { id: "gonzalo", x: 0.285, y: 0.665, src: "/media/seek-gonzalo.webp" },
-  { id: "lucia", x: 0.735, y: 0.585, src: "/media/seek-lucia.webp" },
+  { id: "gonzalo", x: 0.285, y: 0.665, src: "/media/seek-gonzalo.avif" },
+  { id: "lucia", x: 0.735, y: 0.585, src: "/media/seek-lucia.avif" },
 ];
 const key = "lucia-busca-a-lucia-day3-v1";
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
@@ -70,7 +70,7 @@ export function SeekLuciaDay3() {
       className="relative w-full overflow-hidden rounded-2xl border-4 border-white bg-sky-100 shadow-xl touch-none select-none"
       style={{aspectRatio:"860 / 552",cursor:zoom>1?"grab":"crosshair"}}>
       <div className="absolute inset-0" style={{transform:`translate(${pan.x}px,${pan.y}px) scale(${zoom})`,transformOrigin:"0 0"}}>
-        <img src="/media/seek-beach.webp" alt="Ilustración de una playa muy concurrida" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-fill"/>
+        <img src="/media/seek-beach.avif" alt="Ilustración de una playa muy concurrida" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-fill"/>
         {targets.map(t=><div key={t.id} className="absolute" style={{left:`${t.x*100}%`,top:`${t.y*100}%`,width:"3.8%",aspectRatio:"1",transform:"translate(-50%,-50%)"}}>
           <img src={t.src} alt="" draggable={false} className="h-full w-full rounded-full object-cover opacity-[.96] shadow-sm"/>
           {found.includes(t.id)&&<span className="absolute -inset-[18%] rounded-full border-[3px] border-emerald-400 shadow-[0_0_0_3px_white]"><i className="absolute -right-2 -top-3 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[9px] font-bold text-white">✓</i></span>}
