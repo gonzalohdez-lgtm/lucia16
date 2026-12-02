@@ -25,7 +25,20 @@ export function areDaysUnlocked() {
   return typeof window !== "undefined" && localStorage.getItem(DAYS_KEY) === "1";
 }
 
-/** Todas las casillas del calendario están abiertas desde el 30 de noviembre de 2026. */
-export function isDayOpen(day: number, _now = new Date()) {
-  return Number.isInteger(day) && day >= 1 && day <= 21;
+/** Los días 1 y 2 están siempre disponibles. Del 3 al 21, cada casilla se abre a las 00:00 de su propio día en hora de Madrid. */
+export function isDayOpen(day: number, now = new Date()) {
+  if (!Number.isInteger(day) || day < 1 || day > 21) return false;
+  if (day <= 2) return true;
+
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const year = Number(parts.find((p) => p.type === "year")?.value);
+  const month = Number(parts.find((p) => p.type === "month")?.value);
+  const date = Number(parts.find((p) => p.type === "day")?.value);
+
+  return year > 2026 || (year === 2026 && (month > 12 || (month === 12 && date >= day)));
 }
