@@ -36,7 +36,7 @@ export type Day =
   | { type: "memorymuseum"; title: string };
 
 export const dayIcons: Record<Day["type"], string> = {
-  worldmap: "🌍",
+  worldmap: "🔎",
   wrapped: "📊",
   vogue: "📰",
    arcadefight: "🥊", surprisemachine: "🕹️",
