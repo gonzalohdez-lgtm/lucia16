@@ -30,8 +30,8 @@ h1{font-size:18px;margin:0}.sub{font-size:11px;opacity:.7}
 .accessory-group button{border:0;border-radius:8px;background:#fff;font-size:23px;margin:2px;padding:4px;cursor:pointer}
 .accessory-group button.on{outline:2px solid #ec4899;background:#fce7f3}
 .breathe{animation:br 3s ease-in-out infinite}@keyframes br{50%{transform:scale(1.04,.97)}}
-.jump{animation:jp .5s}@keyframes jp{40%{transform:translateY(-30px) scale(.95,1.08)}}
-.wiggle{animation:wg .4s}@keyframes wg{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.jump{animation:jp .42s}@keyframes jp{40%{transform:scale(1.05,.96)}70%{transform:scale(.98,1.03)}}
+.wiggle{animation:wg .4s}@keyframes wg{25%{transform:scale(1.03,.98)}75%{transform:scale(.98,1.03)}}
 .bubble{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 12px #0002;white-space:nowrap;z-index:5;opacity:0;transition:opacity .3s}
 .bubble.on{opacity:1}
 .tray{position:absolute;bottom:8px;left:8px;right:8px;display:flex;justify-content:space-around;background:#fff9;border-radius:16px;padding:6px;z-index:4}
@@ -118,7 +118,7 @@ function render(){
 }
 // El reloj avanza 30 minutos de juego cada 30 segundos reales.
 setInterval(()=>{S.min+=30;if(S.min>=24*60){S.min-=24*60;S.day++;S.bathM=S.bathN=false;S.meals={};S.pettedToday=false;S.sleepDoneToday=false}
- S.h=clamp(S.h-1.5);S.hy=clamp(S.hy-1);S.a=clamp(S.a-1.2);
+ S.h=clamp(S.h-0.8);S.hy=clamp(S.hy-0.75);S.a=clamp(S.a-0.9);
  if(S.asleep){S.sleepTicks++;S.e=clamp(S.e+3.125);if(S.sleepTicks>=16){S.asleep=false;S.sleepTicks=0;S.e=100;S.sleepDoneToday=true;toast('SOLEAO ha dormido sus 8 horas y se despierta ☀️');if(room==='sleep')show('sleep')}}else S.e=clamp(S.e-1.05);
  if(!S.want&&!S.asleep&&(S.a<55||S.min%240===0)){S.want=S.min;say('🥺 ¡Quiero mimos! Tócame para acariciarme.',6000)}
  if(sleepy()&&!S.asleep&&S.min%60===0)say('🥱 Tengo sueño... ¡Llévame a dormir!');
@@ -133,7 +133,7 @@ function pet(e){if(S.asleep)return say('💤 Shhh, está durmiendo');if(room!=='
 let room='kitchen',ballT=null;
 const ROOMS=[['kitchen','🍽️','Cocina'],['bath','🛁','Baño'],['play','⚽','Juegos'],['sleep','🛏️','Dormir']];
 $('nav').innerHTML=ROOMS.map(([k,i,n])=>`<button id="nav-${k}" onclick="show('${k}')"><span>${i}</span>${n}</button>`).join('');
-function show(r){if(S.asleep&&r!=='sleep'){toast('Mochi está durmiendo 💤');r='sleep'}room=r;cancelAnimationFrame(ballT);
+function show(r){if(S.asleep&&r!=='sleep'){toast('SOLEAO está durmiendo 💤');r='sleep'}room=r;cancelAnimationFrame(ballT);
  $('room').className='room '+r;ROOMS.forEach(([k])=>$('nav-'+k).classList.toggle('on',k===r));$('roomLabel').textContent=ROOMS.find(x=>x[0]===r)[2];
  $('room').querySelectorAll('.foam,.zzz').forEach(f=>f.remove());const ui=$('roomUI');ui.innerHTML='';
  if(r==='kitchen'){const all=[...FOODS.manana,...FOODS.mediodia,...FOODS.noche];ui.innerHTML=`<div class="tray">${all.map(([e,n])=>`<div class="food" data-e="${e}" data-n="${n}">${e}<small>${n}</small></div>`).join('')}</div>`;ui.querySelectorAll('.food').forEach(f=>f.onpointerdown=dragFood)}
@@ -159,9 +159,9 @@ function dragSponge(e){const s=this,rm=$('room');const mv=ev=>{const r=rm.getBou
  const upf=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',upf);face('o')};addEventListener('pointermove',mv);addEventListener('pointerup',upf)}
 function shower(){const rm=$('room');for(let i=0;i<40;i++)setTimeout(()=>{const d=document.createElement('div');d.className='drop';d.style.left=(30+Math.random()*60)+'%';d.style.top='30px';rm.appendChild(d);setTimeout(()=>d.remove(),700)},i*30);
  setTimeout(()=>{rm.querySelectorAll('.foam').forEach(f=>f.remove());const p=period();
-  if(foam<15){say(foam?'Aún me falta jabón 🧼':'¡Primero frótame con la esponja! 🧽')}
+  if(foam<25){say(foam?'¡Aún falta jabón! Frota un poco más con la esponja 🧼':'¡Primero frótame con la esponja! 🧽')}
   else if(p!=='manana'&&p!=='noche'){say('No es hora de ducha (mañana o noche) 🙃');}
-  else{S.hy=clamp(S.hy+Math.min(foam,40)*0.7);coin(3);if(p==='manana')S.bathM=true;else S.bathN=true;say('✨ ¡Qué limpito!');anim('jump')}
+  else{S.hy=clamp(S.hy+Math.min(foam,40)*1.1);coin(3);if(p==='manana')S.bathM=true;else S.bathN=true;say('✨ ¡Qué limpito!');anim('jump')}
   foam=0;render()},1300)}
 // pelota
 function startBall(){const b=$('ball'),rm=$('room');let x=150,y=60,vx=2,vy=0,hits=0;b.onpointerdown=ev=>{ev.stopPropagation();vy=-9-Math.random()*2;vx=(Math.random()-.5)*8;hits++;$('hits').textContent=hits;S.a=clamp(S.a+0.8);if(hits%5===0)coin(1);floaty('⭐',ev.clientX,ev.clientY);anim('jump');face('h');setTimeout(()=>face('o'),300);render()};
