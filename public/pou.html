@@ -22,8 +22,8 @@ h1{font-size:18px;margin:0}.sub{font-size:11px;opacity:.7}
 #pet{position:absolute;left:50%;top:50%;width:190px;height:190px;transform:translate(-50%,-50%);transform-origin:50% 50%;cursor:pointer;z-index:2;animation:none!important;transition:none!important}
 #pet>svg{display:block;position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%}
 #pet svg{width:100%;height:100%;overflow:visible}
-.pet-accessory{position:absolute;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;filter:drop-shadow(0 3px 2px #0004);white-space:nowrap;line-height:1}
-#accHat{top:-8px;font-size:48px}#accEyes{top:72px;font-size:36px}#accNeck{top:135px;font-size:34px}
+.pet-accessory{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 3px 2px #0004);white-space:nowrap;line-height:1}
+.pet-accessory:active{cursor:grabbing}.pet-accessory:empty{pointer-events:none}
 .accessory-card{width:100%;max-width:440px;background:#fffc;border-radius:20px;box-shadow:0 6px 20px #0001;padding:10px}
 .accessory-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .accessory-group{min-width:0;text-align:center;background:#fff7ed;border-radius:12px;padding:7px}
@@ -93,9 +93,9 @@ nav button.on{background:#fb923c;color:#fff}nav button span{display:block;font-s
 <div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('on')"><div class="card" id="mbody"></div></div>
 <script>
 const K='soleao-v3',$=id=>document.getElementById(id);
-const def={min:8*60,h:50,a:50,hy:50,e:50,coins:0,earned:0,asleep:false,bathM:false,bathN:false,meals:{},want:null,day:1,claimed:{},accessories:{hat:'',eyes:'',neck:''},accessorySizes:{hat:100,eyes:100,neck:100},sleepTicks:0,pettedToday:false,sleepDoneToday:false};
+const def={min:8*60,h:50,a:50,hy:50,e:50,coins:0,earned:0,asleep:false,bathM:false,bathN:false,meals:{},want:null,day:1,claimed:{},accessories:{hat:'',eyes:'',neck:''},accessorySizes:{hat:100,eyes:100,neck:100},accessoryPositions:{hat:{x:50,y:12},eyes:{x:50,y:50},neck:{x:50,y:85}},sleepTicks:0,pettedToday:false,sleepDoneToday:false};
 let S=Object.assign({},def,JSON.parse(localStorage.getItem(K)||localStorage.getItem('mochi-romantico-v2')||'{}'));
-S.sleepTicks=S.sleepTicks||0;S.accessories=S.accessories||{hat:'',eyes:'',neck:''};S.accessorySizes=S.accessorySizes||{hat:100,eyes:100,neck:100};S.pettedToday=!!S.pettedToday;S.sleepDoneToday=!!S.sleepDoneToday;
+S.sleepTicks=S.sleepTicks||0;S.accessories=S.accessories||{hat:'',eyes:'',neck:''};S.accessorySizes=S.accessorySizes||{hat:100,eyes:100,neck:100};S.accessoryPositions=S.accessoryPositions||{hat:{x:50,y:12},eyes:{x:50,y:50},neck:{x:50,y:85}};S.pettedToday=!!S.pettedToday;S.sleepDoneToday=!!S.sleepDoneToday;
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const STATS=[['h','COMIDA','#f97316'],['hy','DUCHA','#3b82f6'],['a','MIMOS','#ec4899'],['e','SUEÑO','#8b5cf6']];
 const FOODS={manana:[['☕','Café'],['🥐','Dulce']],mediodia:[['🍲','Sopa'],['🍕','Pizza']],noche:[['🍔','Hamburguesa'],['🍗','Pollo']]};
@@ -119,7 +119,7 @@ function render(){
  $('coins').textContent=S.coins;
  if(room==='sleep')$('room').classList.toggle('dark',S.asleep);
  if(!S.asleep&&!busy)face('o');
- ['hat','eyes','neck'].forEach(slot=>{const el=$(slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck');el.textContent=S.accessories[slot]||'';el.style.fontSize=(slot==='hat'?48:slot==='eyes'?36:34)*(S.accessorySizes[slot]||100)/100+'px';});
+ ['hat','eyes','neck'].forEach(slot=>{const el=$(slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck');el.textContent=S.accessories[slot]||'';el.style.fontSize=(slot==='hat'?48:slot==='eyes'?36:34)*(S.accessorySizes[slot]||100)/100+'px';const p=S.accessoryPositions[slot]||{x:50,y:50};el.style.left=p.x+'%';el.style.top=p.y+'%';});
 }
 // El reloj avanza 30 minutos de juego cada 30 segundos reales.
 setInterval(()=>{S.min+=30;if(S.min>=24*60){S.min-=24*60;S.day++;S.bathM=S.bathN=false;S.meals={};S.pettedToday=false;S.sleepDoneToday=false}
@@ -188,8 +188,10 @@ function openM(t){const b=$('mbody');
  else b.innerHTML=`<h2>🎁 Premios</h2>${MIL.map(([id,n,d])=>`<div class="item ${S.claimed[id]?'done':''}"><b>${S.claimed[id]?'🏆':'🔒'} ${n}</b><br><span class="sub">${d}</span><br>${S.claimed[id]?REWARD:''}</div>`).join('')}<p class="sub">Monedas ganadas en total: ${S.earned}</p><button class="btn" style="background:#ec4899;width:100%" onclick="$('modal').classList.remove('on')">Cerrar</button>`;
  $('modal').classList.add('on')}
 const accessoryOptions={hat:['🧢','👑','🎩','👒','🎓','🎀'],eyes:['🕶️','🤓','🥽','👓'],neck:['🧣','🎀','❤️','🌼','⭐']};
-function setAccessory(slot,item){S.accessories[slot]=item;const target=slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck';$(target).textContent=item;$(target).style.fontSize=(slot==='hat'?48:slot==='eyes'?36:34)*(S.accessorySizes[slot]||100)/100+'px';document.querySelectorAll('[data-slot="'+slot+'"]').forEach(b=>b.classList.toggle('on',b.dataset.item===item));const range=$('size-'+slot),out=$('sizeval-'+slot);if(range)range.value=S.accessorySizes[slot]||100;if(out)out.textContent=(S.accessorySizes[slot]||100)+'%';save();}
+function setAccessory(slot,item){S.accessories[slot]=item;const target=slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck';$(target).textContent=item;$(target).style.fontSize=(slot==='hat'?48:slot==='eyes'?36:34)*(S.accessorySizes[slot]||100)/100+'px';const pos=S.accessoryPositions[slot]||{x:50,y:50};$(target).style.left=pos.x+'%';$(target).style.top=pos.y+'%';document.querySelectorAll('[data-slot="'+slot+'"]').forEach(b=>b.classList.toggle('on',b.dataset.item===item));const range=$('size-'+slot),out=$('sizeval-'+slot);if(range)range.value=S.accessorySizes[slot]||100;if(out)out.textContent=(S.accessorySizes[slot]||100)+'%';save();}
 function resizeAccessory(slot,value){S.accessorySizes[slot]=Number(value);const target=slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck';$(target).style.fontSize=(slot==='hat'?48:slot==='eyes'?36:34)*Number(value)/100+'px';$('sizeval-'+slot).textContent=value+'%';save();}
+function moveAccessory(slot,event){const pet=$('pet'),rect=pet.getBoundingClientRect(),x=Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100)),y=Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100));S.accessoryPositions[slot]={x,y};const el=$(slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck');el.style.left=x+'%';el.style.top=y+'%';}
+['hat','eyes','neck'].forEach(slot=>{const el=$(slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck');let dragging=false;el.addEventListener('pointerdown',e=>{if(!S.accessories[slot])return;e.preventDefault();e.stopPropagation();dragging=true;el.setPointerCapture(e.pointerId);});el.addEventListener('pointermove',e=>{if(!dragging)return;e.preventDefault();moveAccessory(slot,e);});const finish=e=>{if(!dragging)return;dragging=false;save();};el.addEventListener('pointerup',finish);el.addEventListener('pointercancel',finish);el.addEventListener('click',e=>e.stopPropagation());});
 function removeAccessory(slot){setAccessory(slot,'');}
 $('accessories').innerHTML=Object.entries(accessoryOptions).map(([slot,items])=>{const label={hat:'CABEZA',eyes:'OJOS',neck:'CUELLO'}[slot];return '<div class="accessory-group"><strong>'+label+'</strong>'+items.map(item=>'<button type="button" data-slot="'+slot+'" data-item="'+item+'" onclick="setAccessory(\''+slot+'\',\''+item+'\')" aria-label="Poner '+item+'">'+item+'</button>').join('')+'<div class="accessory-tools"><span>Tamaño</span><input id="size-'+slot+'" type="range" min="50" max="180" step="5" value="100" oninput="resizeAccessory(\''+slot+'\',this.value)"><output id="sizeval-'+slot+'">100%</output></div><div class="accessory-tools"><button type="button" onclick="removeAccessory(\''+slot+'\')">✖ Cancelar / quitar</button></div></div>';}).join('');
 ['hat','eyes','neck'].forEach(slot=>{const range=$('size-'+slot);range.value=S.accessorySizes[slot]||100;$('sizeval-'+slot).textContent=(S.accessorySizes[slot]||100)+'%';});
