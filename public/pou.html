@@ -93,9 +93,9 @@ nav button.on{background:#fb923c;color:#fff}nav button span{display:block;font-s
 <div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('on')"><div class="card" id="mbody"></div></div>
 <script>
 const K='soleao-v3',$=id=>document.getElementById(id);
-const def={min:8*60,h:50,a:50,hy:50,e:50,coins:0,earned:0,asleep:false,bathM:false,bathN:false,meals:{},want:null,day:1,claimed:{},accessories:{hat:'',eyes:'',neck:''},accessorySizes:{hat:100,eyes:100,neck:100},accessoryPositions:{hat:{x:50,y:12},eyes:{x:50,y:50},neck:{x:50,y:85}},sleepTicks:0,pettedToday:false,sleepDoneToday:false};
+const def={min:8*60,h:50,a:50,hy:50,e:50,coins:0,earned:0,asleep:false,bathM:false,bathN:false,meals:{},want:null,day:1,claimed:{},accessories:{hat:'',eyes:'',neck:''},accessorySizes:{hat:100,eyes:100,neck:100},accessoryPositions:{hat:{x:50,y:12},eyes:{x:50,y:50},neck:{x:50,y:85}},sleepTicks:0,sleepIsNap:false,pettedToday:false,sleepDoneToday:false};
 let S=Object.assign({},def,JSON.parse(localStorage.getItem(K)||localStorage.getItem('mochi-romantico-v2')||'{}'));
-S.sleepTicks=S.sleepTicks||0;S.accessories=S.accessories||{hat:'',eyes:'',neck:''};S.accessorySizes=S.accessorySizes||{hat:100,eyes:100,neck:100};S.accessoryPositions=S.accessoryPositions||{hat:{x:50,y:12},eyes:{x:50,y:50},neck:{x:50,y:85}};S.pettedToday=!!S.pettedToday;S.sleepDoneToday=!!S.sleepDoneToday;
+S.sleepTicks=S.sleepTicks||0;S.sleepIsNap=!!S.sleepIsNap;S.accessories=S.accessories||{hat:'',eyes:'',neck:''};S.accessorySizes=S.accessorySizes||{hat:100,eyes:100,neck:100};S.accessoryPositions=S.accessoryPositions||{hat:{x:50,y:12},eyes:{x:50,y:50},neck:{x:50,y:85}};S.pettedToday=!!S.pettedToday;S.sleepDoneToday=!!S.sleepDoneToday;
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const STATS=[['h','COMIDA','#f97316'],['hy','DUCHA','#3b82f6'],['a','MIMOS','#ec4899'],['e','SUEÑO','#8b5cf6']];
 const FOODS={manana:[['☕','Café'],['🥐','Dulce']],mediodia:[['🍲','Sopa'],['🍕','Pizza']],noche:[['🍔','Hamburguesa'],['🍗','Pollo']]};
@@ -124,9 +124,9 @@ function render(){
 // El reloj avanza 30 minutos de juego cada 30 segundos reales.
 setInterval(()=>{S.min+=30;if(S.min>=24*60){S.min-=24*60;S.day++;S.bathM=S.bathN=false;S.meals={};S.pettedToday=false;S.sleepDoneToday=false}
  S.h=clamp(S.h-0.8);S.hy=clamp(S.hy-0.75);S.a=clamp(S.a-0.9);
- if(S.asleep){S.sleepTicks++;S.e=clamp(S.e+3.125);if(S.sleepTicks>=16){S.asleep=false;S.sleepTicks=0;S.e=100;S.sleepDoneToday=true;toast('SOLEAO ha dormido sus 8 horas y se despierta ☀️');if(room==='sleep')show('sleep')}}else S.e=clamp(S.e-1.05);
+ if(S.asleep){S.sleepTicks++;S.e=clamp(S.e+3.125);if(S.sleepTicks>=(S.sleepIsNap?4:16)){const nap=S.sleepIsNap;S.asleep=false;S.sleepTicks=0;S.sleepIsNap=false;if(!nap){S.e=100;S.sleepDoneToday=true;toast('SOLEAO ha dormido sus 8 horas y se despierta ☀️')}else{S.e=clamp(S.e+12.5);toast('¡Siesta terminada! SOLEAO está más descansado 😴')}if(room==='sleep')show('sleep')}}else S.e=clamp(S.e-1.05);
  if(!S.want&&!S.asleep&&(S.a<55||S.min%240===0)){S.want=S.min;say('🥺 ¡Quiero mimos! Tócame para acariciarme.',6000)}
- if(sleepy()&&!S.asleep&&S.min%60===0)say('🥱 Tengo sueño... ¡Llévame a dormir!');
+ if((sleepy()||(hr()>=16&&hr()<18))&&!S.asleep&&S.min%60===0)say(hr()>=16&&hr()<18?'😴 ¡Me apetece una siestecita!':'🥱 Tengo sueño... ¡Llévame a dormir!');
  render();save()},30000);
 // mimos
 let busy=false;
@@ -155,7 +155,7 @@ function dragFood(e){if(busy)return;const em=this.dataset.e,name=this.dataset.n,
 function eat(em,name){const p=period(),ok=(FOODS[p]||[]).some(f=>f[1]===name);busy=true;let i=0;
  const ch=setInterval(()=>{face(i++%2?'eat':'c');if(i>5){clearInterval(ch);busy=false;face(ok?'h':'o');setTimeout(()=>face('o'),800);resetLook()}},180);
  if(S.h>=100)return say('🤢 ¡Estoy lleno!');
- if(ok){S.h=clamp(S.h+5);coin(2);S.meals[p]=(S.meals[p]||0)+1;say('😋 ¡Ñam! '+em);anim('jump')}
+ if(ok){S.h=clamp(S.h+5);coin(2);S.meals[p]=(S.meals[p]||0)+1;say('😋 ¡ÑAMI! '+em);anim('jump')}
  else say(p==='tarde'||p==='madrugada'?'Ahora no es hora de comer 🙅':'Esto no toca ahora... no me llena 😕');render()}
 // baño
 let foam=0;
@@ -174,18 +174,17 @@ function startBall(){const b=$('ball'),rm=$('room');let x=150,y=60,vx=2,vy=0,hit
   if(y>H-90){y=H-90;vy*=-0.55;vx*=.9;if(Math.abs(vy)<1&&hits){hits=0;$('hits').textContent=0;say('¡Se ha caído! Otra vez 😆')}}
   b.style.left=x+'px';b.style.top=y+'px';const r=rm.getBoundingClientRect();look(r.left+x+24,r.top+y+24);ballT=requestAnimationFrame(step)};step()}
 // dormir
-function toggleSleep(){if(!S.asleep){if(!sleepy())return say('😤 ¡No tengo sueño todavía! (a partir de las 22:00)');if(S.e>=100)return say('Ya he descansado bastante');S.asleep=true;S.sleepTicks=0;toast('Buenas noches 🌙 SOLEAO necesita dormir 8 horas')}
+function toggleSleep(){if(!S.asleep){const nap=hr()>=16&&hr()<18;if(!sleepy()&&!nap)return say('😤 Solo puedo dormir por la noche o echarme la siesta de 16:00 a 18:00');if(S.e>=100)return say('Ya he descansado bastante');S.asleep=true;S.sleepIsNap=nap;S.sleepTicks=0;toast(nap?'¡Hora de la siesta! 😴':'Buenas noches 🌙 SOLEAO necesita dormir 8 horas')}
  else{S.asleep=false;if(S.e<90){S.a=clamp(S.a-10);say('😠 ¡No había terminado de dormir!')}}show('sleep');save()}
 // misiones y premios
-const MIL=[['all','Todo al 100%','Comida, ducha, mimos y sueño al 100% a la vez',()=>STATS.every(([k])=>S[k]>=100)],['c100','100 monedas','Consigue 100 monedas',()=>S.earned>=100],['c200','200 monedas','Consigue 200 monedas',()=>S.earned>=200],['c500','500 monedas','Consigue 500 monedas',()=>S.earned>=500]];
-const REWARD='🎁 Recompensa por definir';
+const MIL=[['c100','100 monedas','Consigue 100 monedas',()=>S.earned>=100,'¡Enhorabuena! Te amo'],['c200','200 monedas','Consigue 200 monedas',()=>S.earned>=200,'Un abrazo muy muy fuerte'],['c350','350 monedas','Consigue 350 monedas',()=>S.earned>=350,'Regalo sorpresa'],['c500','500 monedas','Consigue 500 monedas',()=>S.earned>=500,'Vale por ir a patinar']];
 setInterval(()=>{MIL.forEach(([id,n,,ok])=>{if(!S.claimed[id]&&ok()){S.claimed[id]=true;toast('🏆 ¡Hito conseguido: '+n+'!');save()}})},1000);
 function openM(t){const b=$('mbody');
  if(t==='missions'){const m=S.meals;b.innerHTML=`<h2>📋 Misiones de hoy</h2>${[
   ['☕ Desayuno (07–12): café o dulce',m.manana>=3],['🍲 Comida (12–17): sopa o pizza',m.mediodia>=3],['🍔 Cena (20–24): hamburguesa o pollo',m.noche>=3],
   ['🛁 Ducha de mañana (07–12)',S.bathM],['🛁 Ducha de noche (20–24)',S.bathN],['💖 Darle mimos cuando los pida',S.pettedToday],['🛏️ Dormir 8 horas completas a partir de las 22:00',S.sleepDoneToday]
  ].map(([t,d])=>`<div class="item ${d?'done':''}">${d?'✅':'⬜'} ${t}</div>`).join('')}<p class="sub">Cada comida necesita varios platos. Si das algo que no toca a esa hora, no sube la comida.</p><button class="btn" style="background:#f59e0b;width:100%" onclick="$('modal').classList.remove('on')">Cerrar</button>`}
- else b.innerHTML=`<h2>🎁 Premios</h2>${MIL.map(([id,n,d])=>`<div class="item ${S.claimed[id]?'done':''}"><b>${S.claimed[id]?'🏆':'🔒'} ${n}</b><br><span class="sub">${d}</span><br>${S.claimed[id]?REWARD:''}</div>`).join('')}<p class="sub">Monedas ganadas en total: ${S.earned}</p><button class="btn" style="background:#ec4899;width:100%" onclick="$('modal').classList.remove('on')">Cerrar</button>`;
+ else b.innerHTML=`<h2>🎁 Premios</h2>${MIL.map(([id,n,d,ok,reward])=>'<div class="item '+(S.claimed[id]?'done':'')+'"><b>'+(S.claimed[id]?'🏆':'🔒')+' '+n+'</b><br><span class="sub">'+d+'</span><br>'+(S.claimed[id]?reward:'')+'</div>').join('')}<p class="sub">Monedas ganadas en total: ${S.earned}</p><button class="btn" style="background:#ec4899;width:100%" onclick="$('modal').classList.remove('on')">Cerrar</button>`;
  $('modal').classList.add('on')}
 const accessoryOptions={hat:['🧢','👑','🎩','👒','🎓','🎀'],eyes:['🕶️','🤓','🥽','👓'],neck:['🧣','🎀','❤️','🌼','⭐']};
 function setAccessory(slot,item){S.accessories[slot]=item;const target=slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck';$(target).textContent=item;$(target).style.fontSize=(slot==='hat'?48:slot==='eyes'?36:34)*(S.accessorySizes[slot]||100)/100+'px';const pos=S.accessoryPositions[slot]||{x:50,y:50};$(target).style.left=pos.x+'%';$(target).style.top=pos.y+'%';document.querySelectorAll('[data-slot="'+slot+'"]').forEach(b=>b.classList.toggle('on',b.dataset.item===item));const range=$('size-'+slot),out=$('sizeval-'+slot);if(range)range.value=S.accessorySizes[slot]||100;if(out)out.textContent=(S.accessorySizes[slot]||100)+'%';save();}
