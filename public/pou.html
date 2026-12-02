@@ -144,7 +144,7 @@ function show(r){if(S.asleep&&r!=='sleep'){toast('SOLEAO está durmiendo 💤');
  if(r==='kitchen'){const all=[...FOODS.manana,...FOODS.mediodia,...FOODS.noche];ui.innerHTML=`<div class="tray">${all.map(([e,n])=>`<div class="food" data-e="${e}" data-n="${n}">${e}<small>${n}</small></div>`).join('')}</div>`;ui.querySelectorAll('.food').forEach(f=>f.onpointerdown=dragFood)}
  if(r==='bath'){ui.innerHTML=`<div id="sponge">🧽</div><div class="center"><button class="btn" style="background:#06b6d4" onclick="shower()">🚿 Aclarar con la ducha</button></div>`;$('sponge').onpointerdown=dragSponge}
  if(r==='play'){ui.innerHTML=`<div id="ball">⚽</div><div class="center" style="font-size:12px;font-weight:700">Toca la pelota para que no caiga · toques: <b id="hits">0</b></div>`;startBall()}
- if(r==='sleep'){ui.innerHTML=`<div class="center"><button class="btn" style="background:#6366f1" onclick="toggleSleep()">${S.asleep?'☀️ Despertar':'💡 Apagar la luz'}</button></div>`;if(S.asleep){face('c');const z=document.createElement('div');z.className='zzz';z.textContent='Z z z';$('room').appendChild(z)}}
+ if(r==='sleep'){ui.innerHTML=`<div class="center"><button class="btn" style="background:#6366f1" onclick="toggleSleep()">${S.asleep?'☀️ Despertar':(hr()>=16&&hr()<18?'😴 Echar la siesta':'💡 Apagar la luz')}</button></div>`;if(S.asleep){face('c');const z=document.createElement('div');z.className='zzz';z.textContent='Z z z';$('room').appendChild(z)}}
  if(!S.asleep)face('o');render();resetLook()}
 // comida
 function dragFood(e){if(busy)return;const em=this.dataset.e,name=this.dataset.n,g=document.createElement('div');g.className='drag';g.textContent=em;document.body.appendChild(g);
