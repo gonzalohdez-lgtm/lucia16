@@ -28,7 +28,7 @@ export function SeekLuciaDay3() {
     e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);
     pointers.current.set(e.pointerId,e.nativeEvent);
     const ps=[...pointers.current.values()];
-    if(ps.length>1){const [a,b]=ps;gesture.current={mode:"pinch",d:dist(a,b),zoom,pan:{...pan},mid:{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2},moved:false}}
+    if(ps.length>1){const a=ps[0]!,b=ps[1]!;gesture.current={mode:"pinch",d:dist(a,b),zoom,pan:{...pan},mid:{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2},moved:false}}
     else gesture.current={mode:"pan",x:e.clientX,y:e.clientY,pan:{...pan},moved:false};
   };
   const move=(e:React.PointerEvent<HTMLDivElement>)=>{
@@ -36,7 +36,7 @@ export function SeekLuciaDay3() {
     pointers.current.set(e.pointerId,e.nativeEvent);
     const ps=[...pointers.current.values()],g=gesture.current;if(!g)return;
     if(ps.length>1&&g.mode==="pinch"){
-      const [a,b]=ps,mid={x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};
+      const a=ps[0]!,b=ps[1]!,mid={x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};
       const z=clamp(g.zoom*dist(a,b)/Math.max(1,g.d),1,5),r=z/g.zoom,rect=view.current?.getBoundingClientRect();
       const x=g.mid.x-(rect?.left||0),y=g.mid.y-(rect?.top||0);
       setZoom(z);setPan({x:x-(x-g.pan.x)*r+mid.x-g.mid.x,y:y-(y-g.pan.y)*r+mid.y-g.mid.y});g.moved=true;
@@ -55,7 +55,7 @@ export function SeekLuciaDay3() {
       }
     }
     pointers.current.delete(e.pointerId);
-    if(pointers.current.size===1){const p2=[...pointers.current.values()][0];gesture.current={mode:"pan",x:p2.clientX,y:p2.clientY,pan:{...pan},moved:true}}else gesture.current=null;
+    if(pointers.current.size===1){const p2=[...pointers.current.values()][0]!;gesture.current={mode:"pan",x:p2.clientX,y:p2.clientY,pan:{...pan},moved:true}}else gesture.current=null;
   };
   const wheel=(e:React.WheelEvent<HTMLDivElement>)=>{e.preventDefault();zoomAt(zoom*(e.deltaY<0?1.15:.87),e.clientX,e.clientY)};
 
