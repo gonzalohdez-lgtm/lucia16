@@ -21,6 +21,14 @@ h1{font-size:18px;margin:0}.sub{font-size:11px;opacity:.7}
 .label{position:absolute;top:10px;width:100%;text-align:center;font-size:11px;font-weight:800;letter-spacing:.15em;opacity:.55;text-transform:uppercase}
 #pet{position:absolute;left:50%;top:48%;width:190px;height:190px;transform:translate(-50%,-50%);cursor:pointer;z-index:2}
 #pet svg{width:100%;height:100%;overflow:visible}
+.pet-accessory{position:absolute;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;filter:drop-shadow(0 3px 2px #0004);white-space:nowrap;line-height:1}
+#accHat{top:-8px;font-size:48px}#accEyes{top:72px;font-size:36px}#accNeck{top:135px;font-size:34px}
+.accessory-card{width:100%;max-width:440px;background:#fffc;border-radius:20px;box-shadow:0 6px 20px #0001;padding:10px}
+.accessory-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.accessory-group{min-width:0;text-align:center;background:#fff7ed;border-radius:12px;padding:7px}
+.accessory-group strong{display:block;font-size:10px;margin-bottom:5px}
+.accessory-group button{border:0;border-radius:8px;background:#fff;font-size:23px;margin:2px;padding:4px;cursor:pointer}
+.accessory-group button.on{outline:2px solid #ec4899;background:#fce7f3}
 .breathe{animation:br 3s ease-in-out infinite}@keyframes br{50%{transform:scale(1.04,.97)}}
 .jump{animation:jp .5s}@keyframes jp{40%{transform:translateY(-30px) scale(.95,1.08)}}
 .wiggle{animation:wg .4s}@keyframes wg{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
@@ -72,16 +80,17 @@ nav button.on{background:#fb923c;color:#fff}nav button span{display:block;font-s
   <ellipse id="mO" cx="100" cy="145" rx="12" ry="16" fill="#5b2118" stroke="#24170f" stroke-width="2" style="display:none"/>
   <path id="mS" d="M88 144 Q100 136 112 144" fill="none" stroke="#24170f" stroke-width="4" stroke-linecap="round" style="display:none"/>
   <path d="M54 164 Q43 176 53 181 Q67 184 75 171 M126 171 Q135 184 148 180 Q157 174 145 164" fill="#8d542b" stroke="#75421f" stroke-width="3"/>
- </svg></div>
+ </svg><div id="accHat" class="pet-accessory"></div><div id="accEyes" class="pet-accessory"></div><div id="accNeck" class="pet-accessory"></div></div>
  <div id="roomUI"></div>
 </main>
 <nav class="card" style="padding:8px" id="nav"></nav>
+<section class="accessory-card"><div class="top" style="margin-bottom:7px"><b style="font-size:12px">👒 Accesorios de SOLEAO</b><span class="sub">Elige y combina</span></div><div class="accessory-groups" id="accessories"></div></section>
 <div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('on')"><div class="card" id="mbody"></div></div>
 <script>
 const K='soleao-v3',$=id=>document.getElementById(id);
-const def={min:8*60,h:50,a:50,hy:50,e:50,coins:0,earned:0,asleep:false,bathM:false,bathN:false,meals:{},want:null,day:1,claimed:{},accessory:'',sleepTicks:0};
+const def={min:8*60,h:50,a:50,hy:50,e:50,coins:0,earned:0,asleep:false,bathM:false,bathN:false,meals:{},want:null,day:1,claimed:{},accessories:{hat:'',eyes:'',neck:''},sleepTicks:0,pettedToday:false,sleepDoneToday:false};
 let S=Object.assign({},def,JSON.parse(localStorage.getItem(K)||localStorage.getItem('mochi-romantico-v2')||'{}'));
-S.sleepTicks=S.sleepTicks||0;S.accessory=S.accessory||'';
+S.sleepTicks=S.sleepTicks||0;S.accessories=S.accessories||{hat:'',eyes:'',neck:''};S.pettedToday=!!S.pettedToday;S.sleepDoneToday=!!S.sleepDoneToday;
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const STATS=[['h','COMIDA','#f97316'],['hy','DUCHA','#3b82f6'],['a','MIMOS','#ec4899'],['e','SUEÑO','#8b5cf6']];
 const FOODS={manana:[['☕','Café'],['🥐','Dulce']],mediodia:[['🍲','Sopa'],['🍕','Pizza']],noche:[['🍔','Hamburguesa'],['🍗','Pollo']]};
@@ -105,18 +114,19 @@ function render(){
  $('coins').textContent=S.coins;
  if(room==='sleep')$('room').classList.toggle('dark',S.asleep);
  if(!S.asleep&&!busy)face('o');
+ $('accHat').textContent=S.accessories.hat||'';$('accEyes').textContent=S.accessories.eyes||'';$('accNeck').textContent=S.accessories.neck||'';
 }
 // El reloj avanza 30 minutos de juego cada 30 segundos reales.
-setInterval(()=>{S.min+=30;if(S.min>=24*60){S.min-=24*60;S.day++;S.bathM=S.bathN=false;S.meals={}}
+setInterval(()=>{S.min+=30;if(S.min>=24*60){S.min-=24*60;S.day++;S.bathM=S.bathN=false;S.meals={};S.pettedToday=false;S.sleepDoneToday=false}
  S.h=clamp(S.h-1.5);S.hy=clamp(S.hy-1);S.a=clamp(S.a-1.2);
- if(S.asleep){S.sleepTicks++;S.e=clamp(S.e+3.125);if(S.sleepTicks>=16){S.asleep=false;S.sleepTicks=0;S.e=100;toast('SOLEAO ha dormido sus 8 horas y se despierta ☀️');if(room==='sleep')show('sleep')}}else S.e=clamp(S.e-1.05);
+ if(S.asleep){S.sleepTicks++;S.e=clamp(S.e+3.125);if(S.sleepTicks>=16){S.asleep=false;S.sleepTicks=0;S.e=100;S.sleepDoneToday=true;toast('SOLEAO ha dormido sus 8 horas y se despierta ☀️');if(room==='sleep')show('sleep')}}else S.e=clamp(S.e-1.05);
  if(!S.want&&!S.asleep&&(S.a<55||S.min%240===0)){S.want=S.min;say('🥺 ¡Quiero mimos! Tócame para acariciarme.',6000)}
  if(sleepy()&&!S.asleep&&S.min%60===0)say('🥱 Tengo sueño... ¡Llévame a dormir!');
  render();save()},30000);
 // mimos
 let busy=false;
 function pet(e){if(S.asleep)return say('💤 Shhh, está durmiendo');if(room!=='kitchen'&&room!=='play')return;
- if(S.want){S.a=clamp(S.a+7);coin(1);face('h');anim('wiggle');floaty('💖',e.clientX,e.clientY);S.want=null;say('🥰 ¡Gracias por los mimos!')}
+ if(S.want){S.a=clamp(S.a+7);S.pettedToday=true;coin(1);face('h');anim('wiggle');floaty('💖',e.clientX,e.clientY);S.want=null;say('🥰 ¡Gracias por los mimos!')}
  else{anim('wiggle');floaty('💗',e.clientX,e.clientY);say('Ahora no necesito mimos. ¡Te avisaré cuando quiera! 🥺',1800)}
  busy=true;setTimeout(()=>busy=false,700);render()}
 // habitaciones
@@ -168,9 +178,12 @@ setInterval(()=>{MIL.forEach(([id,n,,ok])=>{if(!S.claimed[id]&&ok()){S.claimed[i
 function openM(t){const b=$('mbody');
  if(t==='missions'){const m=S.meals;b.innerHTML=`<h2>📋 Misiones de hoy</h2>${[
   ['☕ Desayuno (07–12): café o dulce',m.manana>=3],['🍲 Comida (12–17): sopa o pizza',m.mediodia>=3],['🍔 Cena (20–24): hamburguesa o pollo',m.noche>=3],
-  ['🛁 Ducha de mañana (07–12)',S.bathM],['🛁 Ducha de noche (20–24)',S.bathN],['💖 Darle mimos cuando los pida',false],['🛏️ Dormir a partir de las 22:00 unas 8 horas',false]
+  ['🛁 Ducha de mañana (07–12)',S.bathM],['🛁 Ducha de noche (20–24)',S.bathN],['💖 Darle mimos cuando los pida',S.pettedToday],['🛏️ Dormir 8 horas completas a partir de las 22:00',S.sleepDoneToday]
  ].map(([t,d])=>`<div class="item ${d?'done':''}">${d?'✅':'⬜'} ${t}</div>`).join('')}<p class="sub">Cada comida necesita varios platos. Si das algo que no toca a esa hora, no sube la comida.</p><button class="btn" style="background:#f59e0b;width:100%" onclick="$('modal').classList.remove('on')">Cerrar</button>`}
  else b.innerHTML=`<h2>🎁 Premios</h2>${MIL.map(([id,n,d])=>`<div class="item ${S.claimed[id]?'done':''}"><b>${S.claimed[id]?'🏆':'🔒'} ${n}</b><br><span class="sub">${d}</span><br>${S.claimed[id]?REWARD:''}</div>`).join('')}<p class="sub">Monedas ganadas en total: ${S.earned}</p><button class="btn" style="background:#ec4899;width:100%" onclick="$('modal').classList.remove('on')">Cerrar</button>`;
  $('modal').classList.add('on')}
-show(S.asleep?'sleep':'kitchen');
+const accessoryOptions={hat:['🧢','👑','🎩','👒','🎓','🎀'],eyes:['🕶️','🤓','🥽','👓'],neck:['🧣','🎀','❤️','🌼','⭐']};
+function setAccessory(slot,item){S.accessories[slot]=item;const target=slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck';$(target).textContent=item;document.querySelectorAll('[data-slot="'+slot+'"]').forEach(b=>b.classList.toggle('on',b.dataset.item===item));save();}
+$('accessories').innerHTML=Object.entries(accessoryOptions).map(([slot,items])=>'<div class="accessory-group"><strong>'+({hat:'CABEZA',eyes:'OJOS',neck:'CUELLO'}[slot])+'</strong>'+items.map(item=>'<button type="button" data-slot="'+slot+'" data-item="'+item+'" onclick="setAccessory(\''+slot+'\',\''+item+'\')" aria-label="Poner '+item+'">'+item+'</button>').join('')+'</div>').join('');
+show(S.asleep?'sleep':'kitchen');Object.entries(S.accessories).forEach(([slot,item])=>setAccessory(slot,item));
 </script></body></html>
