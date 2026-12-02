@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pou Romántico - Calendario de Adviento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .anim-breathe { animation: breathe 3s infinite ease-in-out; }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-70px) scale(1.2); opacity: 0; }
+        }
+        .float-heart { animation: floatUp 1.2s forwards ease-out; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 via-orange-50 to-pink-50 min-h-screen text-slate-800 flex flex-col items-center justify-between p-3 sm:p-6 select-none">
+
+    <!-- Notificación / Mensaje Box Superior -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-5 py-2.5 rounded-full shadow-xl text-sm font-semibold z-50 transition-all duration-300 opacity-0 pointer-events-none">
+        ¡Mensaje aquí!
+    </div>
+
+    <!-- Cabecera y Estado del Pou -->
+    <header class="w-full max-w-md bg-white/80 backdrop-blur-md rounded-2xl p-4 shadow-lg border border-orange-100 flex flex-col gap-3">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-800 text-amber-900 tracking-tight flex items-center gap-2">
+                    🤎 Pou Romántico
+                </h1>
+                <p class="text-xs text-amber-700/80 font-medium">Cuidas de él en tiempo real</p>
+            </div>
+            
+            <!-- Reloj Acelerado y Franja Horaria (Arriba a la derecha) -->
+            <div class="flex items-center gap-2">
+                <div class="text-right bg-amber-100/80 px-3 py-1.5 rounded-xl border border-amber-200">
+                    <div id="time-display" class="text-xs font-bold text-amber-900">08:00 AM</div>
+                    <div id="period-display" class="text-[10px] font-semibold text-amber-700 uppercase">Mañana</div>
+                </div>
+                <!-- Botón de simulación horaria rápida -->
+                <button onclick="toggleTimeSimulation()" title="Cambiar franja horaria de prueba" class="bg-amber-200 hover:bg-amber-300 p-2 rounded-xl text-xs transition shadow-sm">
+                    🕒
+                </button>
+            </div>
+        </div>
+
+        <!-- Barras de Estado (Más duras y exigentes) -->
+        <div class="grid grid-cols-4 gap-2 pt-1">
+            <div class="bg-orange-50 p-1.5 rounded-xl border border-orange-200 text-center">
+                <span class="text-[10px] font-bold text-orange-800 block">HAMBRE</span>
+                <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mt-1">
+                    <div id="bar-hunger" class="bg-orange-500 h-full transition-all duration-500" style="width: 50%"></div>
+                </div>
+                <span id="txt-hunger" class="text-[9px] font-bold text-orange-900">50%</span>
+            </div>
+
+            <div class="bg-pink-50 p-1.5 rounded-xl border border-pink-200 text-center">
+                <span class="text-[10px] font-bold text-pink-800 block">ÁNIMO</span>
+                <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mt-1">
+                    <div id="bar-fun" class="bg-pink-500 h-full transition-all duration-500" style="width: 50%"></div>
+                </div>
+                <span id="txt-fun" class="text-[9px] font-bold text-pink-900">50%</span>
+            </div>
+
+            <div class="bg-blue-50 p-1.5 rounded-xl border border-blue-200 text-center">
+                <span class="text-[10px] font-bold text-blue-800 block">HIGIENE</span>
+                <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mt-1">
+                    <div id="bar-hygiene" class="bg-blue-500 h-full transition-all duration-500" style="width: 50%"></div>
+                </div>
+                <span id="txt-hygiene" class="text-[9px] font-bold text-blue-900">50%</span>
+            </div>
+
+            <div class="bg-purple-50 p-1.5 rounded-xl border border-purple-200 text-center">
+                <span class="text-[10px] font-bold text-purple-800 block">ENERGÍA</span>
+                <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mt-1">
+                    <div id="bar-energy" class="bg-purple-500 h-full transition-all duration-500" style="width: 50%"></div>
+                </div>
+                <span id="txt-energy" class="text-[9px] font-bold text-purple-900">50%</span>
+            </div>
+        </div>
+
+        <!-- Contador de Monedas y Botones Principales -->
+        <div class="flex justify-between items-center pt-1 border-t border-orange-100">
+            <div class="flex items-center gap-1.5 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 shadow-inner">
+                <span class="text-amber-600 font-bold">🪙</span>
+                <span id="coin-count" class="text-xs font-extrabold text-amber-900">50</span>
+            </div>
+            
+            <div class="flex gap-2">
+                <button onclick="openMissions()" class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-md hover:brightness-110 active:scale-95 transition">
+                    📋 Misiones
+                </button>
+                <button onclick="openRewards()" class="bg-gradient-to-r from-pink-500 to-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-md hover:brightness-110 active:scale-95 transition">
+                    🎁 Premios
+                </button>
+                <button onclick="openWardrobe()" class="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-md hover:brightness-110 active:scale-95 transition">
+                    👗 Armario
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal de Habitaciones -->
+    <main class="w-full max-w-md my-4 relative bg-amber-100/40 backdrop-blur-sm rounded-3xl border-2 border-orange-200 shadow-2xl overflow-hidden flex flex-col items-center justify-center min-h-[380px] sm:min-h-[420px]">
+        
+        <!-- Fondo Habitación: Cocina -->
+        <div id="room-kitchen" class="room-view absolute inset-0 flex flex-col items-center justify-center p-4">
+            <div class="absolute top-4 text-xs font-bold text-orange-900/60 uppercase tracking-widest">Cocina Estricta (Horarios)</div>
+            
+            <!-- Mascota POU (Clásico Marrón) -->
+            <div id="pou-character" onclick="petPou()" class="relative w-44 h-48 sm:w-52 sm:h-56 cursor-pointer select-none anim-breathe transition-transform z-10">
+                <svg viewBox="0 0 200 215" class="w-full h-full drop-shadow-xl overflow-visible">
+                    <defs>
+                        <linearGradient id="pouBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#b45309" />
+                            <stop offset="45%" stop-color="#92400e" />
+                            <stop offset="100%" stop-color="#78350f" />
+                        </linearGradient>
+                        <linearGradient id="pouBellyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#d97706" />
+                            <stop offset="100%" stop-color="#b45309" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Cuerpo clásico de Pou -->
+                    <path d="M 50 70 C 25 30, 175 30, 150 70 C 185 125, 175 192, 135 204 C 105 212, 95 212, 65 204 C 25 192, 15 125, 50 70 Z" fill="url(#pouBodyGrad)" stroke="#451a03" stroke-width="4.5" stroke-linejoin="round"/>
+                    
+                    <!-- Tripita clásica -->
+                    <ellipse cx="100" cy="142" rx="44" ry="48" fill="url(#pouBellyGrad)" opacity="0.65" />
+
+                    <!-- Ojos abiertos normales -->
+                    <g id="eyes-open">
+                        <ellipse cx="68" cy="85" rx="14" ry="16" fill="#1e293b"/>
+                        <circle cx="64" cy="80" r="5" fill="#ffffff"/>
+                        <circle cx="71" cy="91" r="2" fill="#ffffff"/>
+
+                        <ellipse cx="132" cy="85" rx="14" ry="16" fill="#1e293b"/>
+                        <circle cx="128" cy="80" r="5" fill="#ffffff"/>
+                        <circle cx="135" cy="91" r="2" fill="#ffffff"/>
+                    </g>
+
+                    <!-- Ojos felices arqueados -->
+                    <g id="eyes-happy" class="hidden">
+                        <path d="M 54 88 Q 68 72 82 88" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M 118 88 Q 132 72 146 88" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Ojos dormidos (Zzz) -->
+                    <g id="eyes-closed" class="hidden">
+                        <path d="M 56 88 Q 68 96 80 88" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M 120 88 Q 132 96 144 88" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- Boca normal sonriente -->
+                    <path id="mouth-normal" d="M 85 110 Q 100 125 115 110" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+                    
+                    <!-- Boca abierta anticipando comida -->
+                    <ellipse id="mouth-open-eat" cx="100" cy="116" rx="12" ry="14" fill="#450a0a" class="hidden"/>
+
+                    <!-- Boca masticando -->
+                    <path id="mouth-chew" d="M 86 112 Q 100 102 114 112" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" class="hidden"/>
+
+                    <!-- Meillas sonrojadas -->
+                    <ellipse cx="46" cy="102" rx="10" ry="6" fill="#f43f5e" opacity="0.45" />
+                    <ellipse cx="154" cy="102" rx="10" ry="6" fill="#f43f5e" opacity="0.45" />
+                </svg>
+
+                <!-- Accesorios superpuestos posicionados con precisión -->
+                <div id="accessory-hat" class="hidden absolute -top-8 left-1/2 -translate-x-1/2 text-3xl z-20">🎅</div>
+                <div id="accessory-crown" class="hidden absolute -top-9 left-1/2 -translate-x-1/2 text-3xl z-20">👑</div>
+                <div id="accessory-glasses" class="hidden absolute top-14 left-1/2 -translate-x-1/2 text-2xl z-20">🕶️</div>
+                <div id="accessory-heartglasses" class="hidden absolute top-14 left-1/2 -translate-x-1/2 text-2xl z-20">💖</div>
+                <div id="accessory-mustache" class="hidden absolute top-22 left-1/2 -translate-x-1/2 text-xl z-20">🥸</div>
+                <div id="accessory-blush" class="hidden absolute top-18 left-1/2 -translate-x-1/2 text-xl z-20">💮</div>
+                <div id="accessory-bowtie" class="hidden absolute top-30 left-1/2 -translate-x-1/2 text-xl z-20">🎀</div>
+                <div id="accessory-tie" class="hidden absolute top-28 left-1/2 -translate-x-1/2 text-lg z-20">👔</div>
+            </div>
+
+            <!-- Bandeja de Comida Estricta (Abajo en cocina) -->
+            <div class="absolute bottom-3 w-full px-4 flex justify-around items-center bg-white/60 backdrop-blur-sm py-2 rounded-2xl border border-orange-200">
+                <button onclick="feedPou('cafe', 'Mañana')" class="flex flex-col items-center bg-amber-100 hover:bg-amber-200 p-2 rounded-xl border border-amber-300 transition shadow-sm">
+                    <span class="text-2xl">☕</span>
+                    <span class="text-[9px] font-bold text-amber-900 mt-0.5">Café (Mañana)</span>
+                </button>
+                <button onclick="feedPou('dulce', 'Mañana')" class="flex flex-col items-center bg-orange-100 hover:bg-orange-200 p-2 rounded-xl border border-orange-300 transition shadow-sm">
+                    <span class="text-2xl">🥐</span>
+                    <span class="text-[9px] font-bold text-orange-900 mt-0.5">Dulce (Mañana)</span>
+                </button>
+                <button onclick="feedPou('sopa', 'Mediodía')" class="flex flex-col items-center bg-yellow-100 hover:bg-yellow-200 p-2 rounded-xl border border-yellow-300 transition shadow-sm">
+                    <span class="text-2xl">🍲</span>
+                    <span class="text-[9px] font-bold text-yellow-900 mt-0.5">Sopa (Mediodía)</span>
+                </button>
+                <button onclick="feedPou('pizza', 'Mediodía')" class="flex flex-col items-center bg-red-100 hover:bg-red-200 p-2 rounded-xl border border-red-300 transition shadow-sm">
+                    <span class="text-2xl">🍕</span>
+                    <span class="text-[9px] font-bold text-red-900 mt-0.5">Pizza (Mediodía)</span>
+                </button>
+                <button onclick="feedPou('pollo', 'Noche')" class="flex flex-col items-center bg-amber-200 hover:bg-amber-300 p-2 rounded-xl border border-amber-400 transition shadow-sm">
+                    <span class="text-2xl">🍗</span>
+                    <span class="text-[9px] font-bold text-amber-900 mt-0.5">Pollo (Noche)</span>
+                </button>
+                <button onclick="feedPou('hamburguesa', 'Noche')" class="flex flex-col items-center bg-amber-300 hover:bg-amber-400 p-2 rounded-xl border border-amber-500 transition shadow-sm">
+                    <span class="text-2xl">🍔</span>
+                    <span class="text-[9px] font-bold text-amber-900 mt-0.5">Burger (Noche)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Fondo Habitación: Baño (Esponja y Ducha) -->
+        <div id="room-bath" class="room-view absolute inset-0 hidden flex-col items-center justify-center p-4 bg-blue-50/50">
+            <div class="absolute top-4 text-xs font-bold text-blue-900/60 uppercase tracking-widest">Baño e Higiene (Enjabona y Aclara)</div>
+            
+            <div id="bath-pou-area" class="relative my-auto flex flex-col items-center">
+                <div class="text-center mb-2">
+                    <span id="bath-status-text" class="text-xs font-bold text-blue-800 bg-blue-100 px-3 py-1 rounded-full border border-blue-200">¡Pou está un poco sucio!</span>
+                </div>
+            </div>
+
+            <!-- Controles de Baño -->
+            <div class="absolute bottom-3 w-full px-4 flex justify-center gap-4 bg-white/60 backdrop-blur-sm py-2.5 rounded-2xl border border-blue-200">
+                <button onclick="applySoap()" class="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow transition">
+                    <span>🧽</span> Frotar Esponja
+                </button>
+                <button onclick="applyWater()" class="flex items-center gap-2 bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow transition">
+                    <span>🚿</span> Usar Ducha
+                </button>
+            </div>
+        </div>
+
+        <!-- Fondo Habitación: Sala de Juegos (Pelota) -->
+        <div id="room-play" class="room-view absolute inset-0 hidden flex-col items-center justify-center p-4 bg-pink-50/50">
+            <div class="absolute top-4 text-xs font-bold text-pink-900/60 uppercase tracking-widest">Sala de Juegos (Toca la Pelota)</div>
+            
+            <div id="game-arena" class="relative w-full h-64 border-2 border-dashed border-pink-300 rounded-2xl flex items-center justify-center overflow-hidden bg-white/40">
+                <div id="ball" onclick="bounceBall()" class="absolute w-12 h-12 bg-rose-500 rounded-full shadow-lg flex items-center justify-center text-white text-xl cursor-pointer hover:scale-110 transition-transform select-none" style="top: 40%; left: 40%;">
+                    ⚽
+                </div>
+                <div class="absolute bottom-2 text-center text-xs font-semibold text-pink-800">
+                    ¡Haz clic en la pelota para jugar y subir el ánimo! (<span id="ball-score">0</span>)
+                </div>
+            </div>
+        </div>
+
+        <!-- Fondo Habitación: Dormitorio (Sueño) -->
+        <div id="room-sleep" class="room-view absolute inset-0 hidden flex-col items-center justify-center p-4 bg-slate-900 transition-colors duration-500">
+            <div class="absolute top-4 text-xs font-bold text-slate-300 uppercase tracking-widest">Dormitorio (Hora de Dormir)</div>
+            
+            <div class="text-center my-auto flex flex-col items-center">
+                <div class="text-5xl mb-3">🌙💤</div>
+                <p id="sleep-status" class="text-xs font-semibold text-slate-200 mb-4">Pou está descansando plácidamente...</p>
+                <button onclick="wakeUpPou()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 rounded-xl text-xs font-bold shadow transition">
+                    ☀️ Despertar a Pou
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Barra Inferior de Navegación entre Habitaciones -->
+    <nav class="w-full max-w-md bg-white/80 backdrop-blur-md rounded-2xl p-2.5 shadow-lg border border-orange-100 grid grid-cols-4 gap-2">
+        <button onclick="switchRoom('kitchen')" id="nav-kitchen" class="flex flex-col items-center py-2 rounded-xl bg-orange-500 text-white font-bold text-xs shadow transition">
+            <span class="text-lg">🍳</span>
+            <span>Cocina</span>
+        </button>
+        <button onclick="switchRoom('bath')" id="nav-bath" class="flex flex-col items-center py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 font-bold text-xs transition">
+            <span class="text-lg">🛁</span>
+            <span>Baño</span>
+        </button>
+        <button onclick="switchRoom('play')" id="nav-play" class="flex flex-col items-center py-2 rounded-xl bg-slate-100 hover:bg-pink-50 text-slate-700 font-bold text-xs transition">
+            <span class="text-lg">⚽</span>
+            <span>Jugar</span>
+        </button>
+        <button onclick="switchRoom('sleep')" id="nav-sleep" class="flex flex-col items-center py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 font-bold text-xs transition">
+            <span class="text-lg">🛏️</span>
+            <span>Dormir</span>
+        </button>
+    </nav>
+
+    <!-- MODAL: MISIONES DIARIAS -->
+    <div id="modal-missions" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-orange-100 flex flex-col gap-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-extrabold text-amber-900 text-base flex items-center gap-2">📋 Misiones del Día</h3>
+                <button onclick="closeModal('modal-missions')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+            </div>
+            <div class="flex flex-col gap-2.5 max-h-60 overflow-y-auto pr-1">
+                <div class="flex items-center justify-between p-3 bg-amber-50 rounded-2xl border border-amber-200">
+                    <span class="text-xs font-bold text-amber-900">☀️ Desayunar café o dulce por la mañana</span>
+                    <span id="mission-breakfast" class="text-xs px-2.5 py-1 rounded-full bg-amber-200 text-amber-800 font-bold">Pendiente</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-2xl border border-yellow-200">
+                    <span class="text-xs font-bold text-yellow-900">🍲 Almorzar sopa o pizza al mediodía</span>
+                    <span id="mission-lunch" class="text-xs px-2.5 py-1 rounded-full bg-yellow-200 text-yellow-800 font-bold">Pendiente</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-orange-50 rounded-2xl border border-orange-200">
+                    <span class="text-xs font-bold text-orange-900">🍗 Cenar pollo o hamburguesa por la noche</span>
+                    <span id="mission-dinner" class="text-xs px-2.5 py-1 rounded-full bg-orange-200 text-orange-800 font-bold">Pendiente</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-blue-50 rounded-2xl border border-blue-200">
+                    <span class="text-xs font-bold text-blue-900">🛁 Bañarlo y dejarlo brillante (Higiene 100%)</span>
+                    <span id="mission-bath" class="text-xs px-2.5 py-1 rounded-full bg-blue-200 text-blue-800 font-bold">Pendiente</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-purple-50 rounded-2xl border border-purple-200">
+                    <span class="text-xs font-bold text-purple-900">🛏️ Acostarle a dormir en su horario</span>
+                    <span id="mission-sleep" class="text-xs px-2.5 py-1 rounded-full bg-purple-200 text-purple-800 font-bold">Pendiente</span>
+                </div>
+            </div>
+            <button onclick="closeModal('modal-missions')" class="w-full bg-amber-600 hover:bg-amber-500 text-white py-2.5 rounded-xl font-bold text-xs shadow transition">Entendido</button>
+        </div>
+    </div>
+
+    <!-- MODAL: PREMIOS E HITOS (Editables) -->
+    <div id="modal-rewards" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-pink-100 flex flex-col gap-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-extrabold text-pink-900 text-base flex items-center gap-2">🎁 Premios e Hitos</h3>
+                <button onclick="closeModal('modal-rewards')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+            </div>
+            <p class="text-xs text-slate-600">Al alcanzar cada hito, edita o reclama tu recompensa especial:</p>
+            
+            <div class="flex flex-col gap-3 max-h-60 overflow-y-auto pr-1">
+                <div class="p-3 bg-pink-50 rounded-2xl border border-pink-200 flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-pink-900">🌟 Hito 1: 100% en todas las barras</span>
+                        <span id="milestone-1-status" class="text-[10px] px-2 py-0.5 rounded-full bg-pink-200 text-pink-800 font-bold">Bloqueado</span>
+                    </div>
+                    <input type="text" id="prize-1" value="Vale por una cena romántica sorpresa" class="text-xs p-2 rounded-xl border border-pink-300 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-400">
+                </div>
+
+                <div class="p-3 bg-amber-50 rounded-2xl border border-amber-200 flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-amber-900">🪙 Hito 2: Llegar a 100 monedas</span>
+                        <span id="milestone-2-status" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-200 text-amber-800 font-bold">Bloqueado</span>
+                    </div>
+                    <input type="text" id="prize-2" value="Vale por un masaje relajante de 20 min" class="text-xs p-2 rounded-xl border border-amber-300 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </div>
+
+                <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-200 flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-emerald-900">🪙 Hito 3: Llegar a 200 monedas</span>
+                        <span id="milestone-3-status" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-800 font-bold">Bloqueado</span>
+                    </div>
+                    <input type="text" id="prize-3" value="Vale por elegir película y postre hoy" class="text-xs p-2 rounded-xl border border-emerald-300 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                </div>
+
+                <div class="p-3 bg-purple-50 rounded-2xl border border-purple-200 flex flex-col gap-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-purple-900">🪙 Hito 4: Llegar a 500 monedas</span>
+                        <span id="milestone-4-status" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-200 text-purple-800 font-bold">Bloqueado</span>
+                    </div>
+                    <input type="text" id="prize-4" value="Vale por una escapada sorpresa de fin de semana" class="text-xs p-2 rounded-xl border border-purple-300 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-400">
+                </div>
+            </div>
+
+            <button onclick="savePrizes()" class="w-full bg-pink-600 hover:bg-pink-500 text-white py-2.5 rounded-xl font-bold text-xs shadow transition">Guardar Cambios de Premios</button>
+        </div>
+    </div>
+
+    <!-- MODAL: ARMARIO DE ACCESORIOS -->
+    <div id="modal-wardrobe" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-indigo-100 flex flex-col gap-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="font-extrabold text-indigo-900 text-base flex items-center gap-2">👗 Armario de Accesorios</h3>
+                <button onclick="closeModal('modal-wardrobe')" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+            </div>
+            <p class="text-xs text-slate-600">Equipa a Pou con tus complementos favoritos:</p>
+            
+            <div class="grid grid-cols-2 gap-3 max-h-60 overflow-y-auto pr-1">
+                <button onclick="toggleAccessory('hat')" class="p-3 bg-indigo-50 hover:bg-indigo-100 rounded-2xl border border-indigo-200 flex items-center gap-3 transition">
+                    <span class="text-2xl">🎅</span>
+                    <div class="text-left"><span class="text-xs font-bold text-indigo-900 block">Gorro Navidad</span><span id="acc-status-hat" class="text-[10px] text-slate-500">Desactivado</span></div>
+                </button>
+                <button onclick="toggleAccessory('crown')" class="p-3 bg-amber-50 hover:bg-amber-100 rounded-2xl border border-amber-200 flex items-center gap-3 transition">
+                    <span class="text-2xl">👑</span>
+                    <div class="text-left"><span class="text-xs font-bold text-amber-900 block">Corona Real</span><span id="acc-status-crown" class="text-[10px] text-slate-500">Desactivado</span></div>
+                </button>
+                <button onclick="toggleAccessory('glasses')" class="p-3 bg-blue-50 hover:bg-blue-100 rounded-2xl border border-blue-200 flex items-center gap-3 transition">
+                    <span class="text-2xl">🕶️</span>
+                    <div class="text-left"><span class="text-xs font-bold text-blue-900 block">Gafas de Sol</span><span id="acc-status-glasses" class="text-[10px] text-slate-500">Desactivado</span></div>
+                </button>
+                <button onclick="toggleAccessory('heartglasses')" class="p-3 bg-pink-50 hover:bg-pink-100 rounded-2xl border border-pink-200 flex items-center gap-3 transition">
+                    <span class="text-2xl">💖</span>
+                    <div class="text-left"><span class="text-xs font-bold text-pink-900 block">Gafas Corazón</span><span id="acc-status-heartglasses" class="text-[10px] text-slate-500">Desactivado</span></div>
+                </button>
+                <button onclick="toggleAccessory('mustache')" class="p-3 bg-orange-50 hover:bg-orange-100 rounded-2xl border border-orange-200 flex items-center gap-3 transition">
+                    <span class="text-2xl">🥸</span>
+                    <div class="text-left"><span class="text-xs font-bold text-orange-900 block">Bigote Gracioso</span><span id="acc-status-mustache" class="text-[10px] text-slate-500">Desactivado</span></div>
+                </button>
+                <button onclick="toggleAccessory('blush')" class="p-3 bg-rose-50 hover:bg-rose-100 rounded-2xl border border-rose-200 flex items-center gap-3 transition">
+                    <span class="text-2xl">💮</span>
+                    <div class="text-left"><span class="text-xs font-bold text-rose-900 block">Colorete</span><span id="acc-status-blush" class="text-[10px] text-slate-500">Desactivado</span></div>
+                </button>
+                <button onclick="toggleAccessory('bowtie')" class="p-3 bg-purple-50 hover:bg-purple-100 rounded-2xl border border-purple-200 flex items-center gap-3 transition">
+                    <span class="text-2xl">🎀</span>
+                    <div class="text-left"><span class="text-xs font-bold text-purple-900 block">Lazo Cuqui</span><span id="acc-status-bowtie" class="text-[10px] text-slate-500">Desactivado</span></div>
+                </button>
+                <button onclick="toggleAccessory('tie')" class="p-3 bg-teal-50 hover:bg-teal-100 rounded-2xl border border-teal-200 flex items-center gap-3 transition">
+                    <span class="text-2xl">👔</span>
+                    <div class="text-left"><span class="text-xs font-bold text-teal-900 block">Corbata Elegante</span><span id="acc-status-tie" class="text-[10px] text-slate-500">Desactivado</span></div>
+                </button>
+            </div>
+
+            <button onclick="closeModal('modal-wardrobe')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl font-bold text-xs shadow transition">Cerrar Armario</button>
+        </div>
+    </div>
+
+    <!-- Script Principal del Juego -->
+    <script>
+        let gameData = {
+            hunger: 65,
+            fun: 60,
+            hygiene: 70,
+            energy: 80,
+            coins: 50,
+            currentMinutes: 480,
+            accessories: {
+                hat: false, crown: false, glasses: false, heartglasses: false, mustache: false, blush: false, bowtie: false, tie: false
+            },
+            missions: {
+                breakfast: false, lunch: false, dinner: false, bath: false, sleep: false
+            },
+            prizes: {
+                1: "Vale por una cena romántica sorpresa",
+                2: "Vale por un masaje relajante de 20 min",
+                3: "Vale por elegir película y postre hoy",
+                4: "Vale por una escapada sorpresa de fin de semana"
+            },
+            bathState: {
+                soapLevel: 0,
+                rinsed: true
+            }
+        };
+
+        function loadGame() {
+            const saved = localStorage.getItem('pou_romantico_data');
+            if (saved) {
+                try {
+                    gameData = JSON.parse(saved);
+                } catch(e) {}
+            }
+            updateUI();
+        }
+
+        function saveGame() {
+            localStorage.setItem('pou_romantico_data', JSON.stringify(gameData));
+        }
+
+        setInterval(() => {
+            gameData.currentMinutes += 30;
+            if (gameData.currentMinutes >= 1440) gameData.currentMinutes = 0;
+
+            gameData.hunger = Math.max(0, gameData.hunger - 1);
+            gameData.fun = Math.max(0, gameData.fun - 1);
+            gameData.hygiene = Math.max(0, gameData.hygiene - 1);
+            gameData.energy = Math.max(0, gameData.energy - 1);
+
+            updateUI();
+            saveGame();
+        }, 30000);
+
+        function toggleTimeSimulation() {
+            if (gameData.currentMinutes < 720) {
+                gameData.currentMinutes = 840;
+                showToast("🕒 Simulación: Mediodía (14:00)");
+            } else if (gameData.currentMinutes < 1200) {
+                gameData.currentMinutes = 1260;
+                showToast("🕒 Simulación: Noche (21:00)");
+            } else {
+                gameData.currentMinutes = 480;
+                showToast("🕒 Simulación: Mañana (08:00)");
+            }
+            updateUI();
+            saveGame();
+        }
+
+        function getPeriod() {
+            if (gameData.currentMinutes >= 360 && gameData.currentMinutes < 780) return 'Mañana';
+            if (gameData.currentMinutes >= 780 && gameData.currentMinutes < 1200) return 'Mediodía';
+            return 'Noche';
+        }
+
+        function updateUI() {
+            document.getElementById('bar-hunger').style.width = gameData.hunger + '%';
+            document.getElementById('txt-hunger').innerText = gameData.hunger + '%';
+
+            document.getElementById('bar-fun').style.width = gameData.fun + '%';
+            document.getElementById('txt-fun').innerText = gameData.fun + '%';
+
+            document.getElementById('bar-hygiene').style.width = gameData.hygiene + '%';
+            document.getElementById('txt-hygiene').innerText = gameData.hygiene + '%';
+
+            document.getElementById('bar-energy').style.width = gameData.energy + '%';
+            document.getElementById('txt-energy').innerText = gameData.energy + '%';
+
+            document.getElementById('coin-count').innerText = gameData.coins;
+
+            const hours = Math.floor(gameData.currentMinutes / 60);
+            const mins = gameData.currentMinutes % 60;
+            const periodStr = hours >= 12 ? 'PM' : 'AM';
+            const displayH = hours % 12 === 0 ? 12 : hours % 12;
+            const displayM = mins < 10 ? '0' + mins : mins;
+            
+            document.getElementById('time-display').innerText = `${displayH}:${displayM} ${periodStr}`;
+            document.getElementById('period-display').innerText = getPeriod();
+
+            for (let acc in gameData.accessories) {
+                const el = document.getElementById(`accessory-${acc}`);
+                const statusEl = document.getElementById(`acc-status-${acc}`);
+                if (el) {
+                    if (gameData.accessories[acc]) {
+                        el.classList.remove('hidden');
+                        if (statusEl) statusEl.innerText = 'Activado';
+                    } else {
+                        el.classList.add('hidden');
+                        if (statusEl) statusEl.innerText = 'Desactivado';
+                    }
+                }
+            }
+
+            document.getElementById('mission-breakfast').innerText = gameData.missions.breakfast ? 'Completada' : 'Pendiente';
+            document.getElementById('mission-breakfast').className = gameData.missions.breakfast ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-800 font-bold' : 'text-xs px-2.5 py-1 rounded-full bg-amber-200 text-amber-800 font-bold';
+
+            document.getElementById('mission-lunch').innerText = gameData.missions.lunch ? 'Completada' : 'Pendiente';
+            document.getElementById('mission-lunch').className = gameData.missions.lunch ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-800 font-bold' : 'text-xs px-2.5 py-1 rounded-full bg-yellow-200 text-yellow-800 font-bold';
+
+            document.getElementById('mission-dinner').innerText = gameData.missions.dinner ? 'Completada' : 'Pendiente';
+            document.getElementById('mission-dinner').className = gameData.missions.dinner ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-800 font-bold' : 'text-xs px-2.5 py-1 rounded-full bg-orange-200 text-orange-800 font-bold';
+
+            document.getElementById('mission-bath').innerText = gameData.missions.bath ? 'Completada' : 'Pendiente';
+            document.getElementById('mission-bath').className = gameData.missions.bath ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-800 font-bold' : 'text-xs px-2.5 py-1 rounded-full bg-blue-200 text-blue-800 font-bold';
+
+            document.getElementById('mission-sleep').innerText = gameData.missions.sleep ? 'Completada' : 'Pendiente';
+            document.getElementById('mission-sleep').className = gameData.missions.sleep ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-800 font-bold' : 'text-xs px-2.5 py-1 rounded-full bg-purple-200 text-purple-800 font-bold';
+
+            const allFull = gameData.hunger >= 100 && gameData.fun >= 100 && gameData.hygiene >= 100 && gameData.energy >= 100;
+            document.getElementById('milestone-1-status').innerText = allFull ? '¡Completado!' : 'Bloqueado';
+            document.getElementById('milestone-1-status').className = allFull ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-800 font-bold' : 'text-[10px] px-2 py-0.5 rounded-full bg-pink-200 text-pink-800 font-bold';
+
+            document.getElementById('milestone-2-status').innerText = gameData.coins >= 100 ? '¡Completado!' : `${gameData.coins}/100`;
+            document.getElementById('milestone-3-status').innerText = gameData.coins >= 200 ? '¡Completado!' : `${gameData.coins}/200`;
+            document.getElementById('milestone-4-status').innerText = gameData.coins >= 500 ? '¡Completado!' : `${gameData.coins}/500`;
+        }
+
+        function switchRoom(room) {
+            ['kitchen', 'bath', 'play', 'sleep'].forEach(r => {
+                document.getElementById(`room-${r}`).classList.add('hidden');
+                document.getElementById(`room-${r}`).classList.remove('flex');
+                document.getElementById(`nav-${r}`).className = 'flex flex-col items-center py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition';
+            });
+
+            const activeRoom = document.getElementById(`room-${room}`);
+            activeRoom.classList.remove('hidden');
+            activeRoom.classList.add('flex');
+
+            const activeNav = document.getElementById(`nav-${room}`);
+            if (room === 'kitchen') activeNav.className = 'flex flex-col items-center py-2 rounded-xl bg-orange-500 text-white font-bold text-xs shadow transition';
+            if (room === 'bath') activeNav.className = 'flex flex-col items-center py-2 rounded-xl bg-blue-500 text-white font-bold text-xs shadow transition';
+            if (room === 'play') activeNav.className = 'flex flex-col items-center py-2 rounded-xl bg-pink-500 text-white font-bold text-xs shadow transition';
+            if (room === 'sleep') activeNav.className = 'flex flex-col items-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow transition';
+
+            if (room === 'sleep') {
+                document.getElementById('eyes-open').classList.add('hidden');
+                document.getElementById('eyes-closed').classList.remove('hidden');
+                gameData.energy = Math.min(100, gameData.energy + 20);
+                gameData.missions.sleep = true;
+                showToast("💤 Pou se ha dormido y recupera energía");
+                updateUI();
+                saveGame();
+            } else {
+                document.getElementById('eyes-open').classList.remove('hidden');
+                document.getElementById('eyes-closed').classList.add('hidden');
+            }
+        }
+
+        function feedPou(foodType, requiredPeriod) {
+            const currentPeriod = getPeriod();
+            
+            if (currentPeriod !== requiredPeriod) {
+                showToast(`❌ ¡A las ${currentPeriod} no toca ${foodType}! (${requiredPeriod})`);
+                return;
+            }
+
+            gameData.hunger = Math.min(100, gameData.hunger + 10);
+            gameData.coins += 5;
+
+            if (requiredPeriod === 'Mañana') gameData.missions.breakfast = true;
+            if (requiredPeriod === 'Mediodía') gameData.missions.lunch = true;
+            if (requiredPeriod === 'Noche') gameData.missions.dinner = true;
+
+            showToast(`😋 ¡Ñam! A Pou le encanta el/la ${foodType} (+10 Hambre, +5 Monedas)`);
+            updateUI();
+            saveGame();
+        }
+
+        function applySoap() {
+            gameData.bathState.soapLevel = Math.min(100, gameData.bathState.soapLevel + 50);
+            if (gameData.bathState.soapLevel >= 100) {
+                document.getElementById('bath-status-text').innerText = '✨ ¡Lleno de espuma! Ahora usa la ducha';
+            } else {
+                document.getElementById('bath-status-text').innerText = '🧼 Frotando esponja... (' + gameData.bathState.soapLevel + '%)';
+            }
+            showToast("🧼 ¡Esponja aplicada!");
+            updateUI();
+        }
+
+        function applyWater() {
+            if (gameData.bathState.soapLevel < 100) {
+                showToast("⚠️ ¡Aún falta enjabonarlo más antes de aclarar!");
+                return;
+            }
+            gameData.hygiene = 100;
+            gameData.bathState.soapLevel = 0;
+            gameData.missions.bath = true;
+            document.getElementById('bath-status-text').innerText = '✨ ¡Pou está reluciente y limpio!';
+            showToast("🚿 ¡Ducha completada! Higiene al 100%");
+            updateUI();
+            saveGame();
+        }
+
+        let ballScoreCount = 0;
+        function bounceBall() {
+            ballScoreCount++;
+            gameData.fun = Math.min(100, gameData.fun + 8);
+            gameData.coins += 2;
+            document.getElementById('ball-score').innerText = ballScoreCount;
+
+            const ball = document.getElementById('ball');
+            const randomX = Math.floor(Math.random() * 70) + 15;
+            const randomY = Math.floor(Math.random() * 60) + 20;
+            ball.style.left = randomX + '%';
+            ball.style.top = randomY + '%';
+
+            showToast("⚽ ¡Buen toque! (+8 Ánimo, +2 Monedas)");
+            updateUI();
+            saveGame();
+        }
+
+        function wakeUpPou() {
+            switchRoom('kitchen');
+            showToast("☀️ ¡Pou se ha despertado con energía!");
+        }
+
+        function petPou() {
+            gameData.fun = Math.min(100, gameData.fun + 5);
+            showToast("💖 ¡Mimos dados con amor! (+5 Ánimo)");
+            updateUI();
+            saveGame();
+        }
+
+        function openMissions() { document.getElementById('modal-missions').classList.remove('hidden'); }
+        function openRewards() { document.getElementById('modal-rewards').classList.remove('hidden'); }
+        function openWardrobe() { document.getElementById('modal-wardrobe').classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function toggleAccessory(acc) {
+            gameData.accessories[acc] = !gameData.accessories[acc];
+            updateUI();
+            saveGame();
+            showToast(`👗 Accesorio actualizado`);
+        }
+
+        function savePrizes() {
+            gameData.prizes[1] = document.getElementById('prize-1').value;
+            gameData.prizes[2] = document.getElementById('prize-2').value;
+            gameData.prizes[3] = document.getElementById('prize-3').value;
+            gameData.prizes[4] = document.getElementById('prize-4').value;
+            saveGame();
+            closeModal('modal-rewards');
+            showToast("🎁 ¡Premios guardados correctamente!");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        window.onload = function() {
+            loadGame();
+        };
+    </script>
+</body>
+</html>
