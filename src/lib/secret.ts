@@ -28,7 +28,7 @@ export function areDaysUnlocked() {
 /** Los días 1 y 2 están siempre disponibles. Del 3 al 21, cada casilla se abre a las 00:00 de su propio día en hora de Madrid. */
 export function isDayOpen(day: number, now = new Date()) {
   if (!Number.isInteger(day) || day < 1 || day > 21) return false;
-  if (day <= 2) return true;
+  if (day <= 3) return true;
 
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Madrid",
