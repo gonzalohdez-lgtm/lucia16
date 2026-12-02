@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mochi Romántico</title>
+<title>SOLEAO</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(135deg,#fff7ed,#fdf2f8);color:#3b2a1a;min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;user-select:none;touch-action:manipulation}
@@ -48,8 +48,8 @@ nav button.on{background:#fb923c;color:#fff}nav button span{display:block;font-s
 </style></head><body>
 <div id="toast"></div>
 <header class="card">
- <div class="top"><div><h1>🩵 Mochi Romántico</h1><div class="sub">Cuídalo todo el día</div></div>
- <div style="display:flex;align-items:center"><div class="clock"><span id="time">08:00</span><small id="period">Mañana</small></div><button class="skip" onclick="skip()" title="Adelantar 1 hora">⏩</button></div></div>
+ <div class="top"><div><h1>☀️ SOLEAO</h1><div class="sub">Tu mascota virtual · Cuídame durante el día</div></div>
+ <div style="display:flex;align-items:center"><div class="clock"><span id="time">08:00</span><small id="period">Mañana</small></div></div></div>
  <div class="bars" id="bars"></div>
  <div class="row"><span class="coins">🪙 <b id="coins">0</b></span><div style="display:flex;gap:6px">
  <button class="btn" style="background:#f59e0b" onclick="openM('missions')">📋 Misiones</button>
@@ -77,9 +77,10 @@ nav button.on{background:#fb923c;color:#fff}nav button span{display:block;font-s
 <nav class="card" style="padding:8px" id="nav"></nav>
 <div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('on')"><div class="card" id="mbody"></div></div>
 <script>
-const K='mochi-romantico-v2',$=id=>document.getElementById(id);
-const def={min:8*60,h:50,a:50,hy:50,e:60,coins:0,earned:0,asleep:false,bathM:false,bathN:false,meals:{},want:null,day:1,claimed:{}};
-let S=Object.assign({},def,JSON.parse(localStorage.getItem(K)||'{}'));
+const K='soleao-v3',$=id=>document.getElementById(id);
+const def={min:8*60,h:50,a:50,hy:50,e:50,coins:0,earned:0,asleep:false,bathM:false,bathN:false,meals:{},want:null,day:1,claimed:{},accessory:'',sleepTicks:0};
+let S=Object.assign({},def,JSON.parse(localStorage.getItem(K)||localStorage.getItem('mochi-romantico-v2')||'{}'));
+S.sleepTicks=S.sleepTicks||0;S.accessory=S.accessory||'';
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const STATS=[['h','COMIDA','#f97316'],['hy','DUCHA','#3b82f6'],['a','MIMOS','#ec4899'],['e','SUEÑO','#8b5cf6']];
 const FOODS={manana:[['☕','Café'],['🥐','Dulce']],mediodia:[['🍲','Sopa'],['🍕','Pizza']],noche:[['🍔','Hamburguesa'],['🍗','Pollo']]};
@@ -104,20 +105,18 @@ function render(){
  if(room==='sleep')$('room').classList.toggle('dark',S.asleep);
  if(!S.asleep&&!busy)face('o');
 }
-// tiempo: 1 s real = 1 min de juego
-setInterval(()=>{S.min++;if(S.min>=24*60){S.min=0;S.day++;S.bathM=S.bathN=false;S.meals={}}
- S.h=clamp(S.h-0.09);S.hy=clamp(S.hy-0.06);S.a=clamp(S.a-0.08);
- if(S.asleep){S.e=clamp(S.e+0.22);if(S.e>=100){S.asleep=false;toast('Mochi ha dormido sus horas y se despierta ☀️');if(room==='sleep')show('sleep')}}else S.e=clamp(S.e-0.07);
- if(!S.want&&!S.asleep&&Math.random()<0.012){S.want=S.min;say('🥺 ¡Quiero mimos!',4000)}
- if(S.want&&S.min-S.want>40)S.want=null;
- if(sleepy()&&!S.asleep&&S.min%60===0)say('🥱 Tengo sueño...');
- render();save()},1000);
-function skip(){S.min+=60;if(S.min>=1440){S.min-=1440;S.day++;S.bathM=S.bathN=false;S.meals={}}render();save()}
+// El reloj avanza 30 minutos de juego cada 30 segundos reales.
+setInterval(()=>{S.min+=30;if(S.min>=24*60){S.min-=24*60;S.day++;S.bathM=S.bathN=false;S.meals={}}
+ S.h=clamp(S.h-1.5);S.hy=clamp(S.hy-1);S.a=clamp(S.a-1.2);
+ if(S.asleep){S.sleepTicks++;S.e=clamp(S.e+3.125);if(S.sleepTicks>=16){S.asleep=false;S.sleepTicks=0;S.e=100;toast('SOLEAO ha dormido sus 8 horas y se despierta ☀️');if(room==='sleep')show('sleep')}}else S.e=clamp(S.e-1.05);
+ if(!S.want&&!S.asleep&&(S.a<55||S.min%240===0)){S.want=S.min;say('🥺 ¡Quiero mimos! Tócame para acariciarme.',6000)}
+ if(sleepy()&&!S.asleep&&S.min%60===0)say('🥱 Tengo sueño... ¡Llévame a dormir!');
+ render();save()},30000);
 // mimos
 let busy=false;
 function pet(e){if(S.asleep)return say('💤 Shhh, está durmiendo');if(room!=='kitchen'&&room!=='play')return;
- if(S.want){S.a=clamp(S.a+5);coin(1);face('h');anim('wiggle');floaty('💖',e.clientX,e.clientY);if(S.a>=100||Math.random()<.15){S.want=null;say('🥰 ¡Gracias!')}}
- else{S.a=clamp(S.a+0.5);anim('wiggle');floaty('💗',e.clientX,e.clientY);say('Ahora no me apetece tanto...',1200)}
+ if(S.want){S.a=clamp(S.a+7);coin(1);face('h');anim('wiggle');floaty('💖',e.clientX,e.clientY);S.want=null;say('🥰 ¡Gracias por los mimos!')}
+ else{anim('wiggle');floaty('💗',e.clientX,e.clientY);say('Ahora no necesito mimos. ¡Te avisaré cuando quiera! 🥺',1800)}
  busy=true;setTimeout(()=>busy=false,700);render()}
 // habitaciones
 let room='kitchen',ballT=null;
@@ -140,7 +139,7 @@ function dragFood(e){if(busy)return;const em=this.dataset.e,name=this.dataset.n,
 function eat(em,name){const p=period(),ok=(FOODS[p]||[]).some(f=>f[1]===name);busy=true;let i=0;
  const ch=setInterval(()=>{face(i++%2?'eat':'c');if(i>5){clearInterval(ch);busy=false;face(ok?'h':'o');setTimeout(()=>face('o'),800);resetLook()}},180);
  if(S.h>=100)return say('🤢 ¡Estoy lleno!');
- if(ok){S.h=clamp(S.h+7);coin(2);S.meals[p]=(S.meals[p]||0)+1;say('😋 ¡Ñam! '+em);anim('jump')}
+ if(ok){S.h=clamp(S.h+5);coin(2);S.meals[p]=(S.meals[p]||0)+1;say('😋 ¡Ñam! '+em);anim('jump')}
  else say(p==='tarde'||p==='madrugada'?'Ahora no es hora de comer 🙅':'Esto no toca ahora... no me llena 😕');render()}
 // baño
 let foam=0;
@@ -159,7 +158,7 @@ function startBall(){const b=$('ball'),rm=$('room');let x=150,y=60,vx=2,vy=0,hit
   if(y>H-90){y=H-90;vy*=-0.55;vx*=.9;if(Math.abs(vy)<1&&hits){hits=0;$('hits').textContent=0;say('¡Se ha caído! Otra vez 😆')}}
   b.style.left=x+'px';b.style.top=y+'px';const r=rm.getBoundingClientRect();look(r.left+x+24,r.top+y+24);ballT=requestAnimationFrame(step)};step()}
 // dormir
-function toggleSleep(){if(!S.asleep){if(!sleepy())return say('😤 ¡No tengo sueño todavía! (a partir de las 22:00)');if(S.e>=100)return say('Ya he descansado bastante');S.asleep=true;toast('Buenas noches 🌙 Tiene que dormir unas 8 horas')}
+function toggleSleep(){if(!S.asleep){if(!sleepy())return say('😤 ¡No tengo sueño todavía! (a partir de las 22:00)');if(S.e>=100)return say('Ya he descansado bastante');S.asleep=true;S.sleepTicks=0;toast('Buenas noches 🌙 SOLEAO necesita dormir 8 horas')}
  else{S.asleep=false;if(S.e<90){S.a=clamp(S.a-10);say('😠 ¡No había terminado de dormir!')}}show('sleep');save()}
 // misiones y premios
 const MIL=[['all','Todo al 100%','Comida, ducha, mimos y sueño al 100% a la vez',()=>STATS.every(([k])=>S[k]>=100)],['c100','100 monedas','Consigue 100 monedas',()=>S.earned>=100],['c200','200 monedas','Consigue 200 monedas',()=>S.earned>=200],['c500','500 monedas','Consigue 500 monedas',()=>S.earned>=500]];
