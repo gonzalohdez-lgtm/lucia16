@@ -30,6 +30,10 @@ h1{font-size:18px;margin:0}.sub{font-size:11px;opacity:.7}
 .accessory-group strong{display:block;font-size:10px;margin-bottom:5px}
 .accessory-group button{border:0;border-radius:8px;background:#fff;font-size:23px;margin:2px;padding:4px;cursor:pointer}
 .accessory-group button.on{outline:2px solid #ec4899;background:#fce7f3}
+.accessory-tools{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:10px}
+.accessory-tools input{width:100%;min-width:0;accent-color:#ec4899}
+.accessory-tools button{border:0;border-radius:8px;background:#fee2e2;color:#991b1b;font-size:10px;font-weight:800;padding:6px 7px;white-space:nowrap;cursor:pointer}
+.accessory-tools output{min-width:30px;text-align:right;font-weight:800}
 .breathe{animation:br 3s ease-in-out infinite}@keyframes br{50%{transform:scale(1.025,.985)}}
 .jump{animation:jp .42s}@keyframes jp{40%{transform:scale(1.05,.96)}70%{transform:scale(.98,1.03)}}
 .wiggle{animation:wg .4s}@keyframes wg{25%{transform:scale(1.03,.98)}75%{transform:scale(.98,1.03)}}
@@ -89,9 +93,9 @@ nav button.on{background:#fb923c;color:#fff}nav button span{display:block;font-s
 <div class="modal" id="modal" onclick="if(event.target===this)this.classList.remove('on')"><div class="card" id="mbody"></div></div>
 <script>
 const K='soleao-v3',$=id=>document.getElementById(id);
-const def={min:8*60,h:50,a:50,hy:50,e:50,coins:0,earned:0,asleep:false,bathM:false,bathN:false,meals:{},want:null,day:1,claimed:{},accessories:{hat:'',eyes:'',neck:''},sleepTicks:0,pettedToday:false,sleepDoneToday:false};
+const def={min:8*60,h:50,a:50,hy:50,e:50,coins:0,earned:0,asleep:false,bathM:false,bathN:false,meals:{},want:null,day:1,claimed:{},accessories:{hat:'',eyes:'',neck:''},accessorySizes:{hat:100,eyes:100,neck:100},sleepTicks:0,pettedToday:false,sleepDoneToday:false};
 let S=Object.assign({},def,JSON.parse(localStorage.getItem(K)||localStorage.getItem('mochi-romantico-v2')||'{}'));
-S.sleepTicks=S.sleepTicks||0;S.accessories=S.accessories||{hat:'',eyes:'',neck:''};S.pettedToday=!!S.pettedToday;S.sleepDoneToday=!!S.sleepDoneToday;
+S.sleepTicks=S.sleepTicks||0;S.accessories=S.accessories||{hat:'',eyes:'',neck:''};S.accessorySizes=S.accessorySizes||{hat:100,eyes:100,neck:100};S.pettedToday=!!S.pettedToday;S.sleepDoneToday=!!S.sleepDoneToday;
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const STATS=[['h','COMIDA','#f97316'],['hy','DUCHA','#3b82f6'],['a','MIMOS','#ec4899'],['e','SUEÑO','#8b5cf6']];
 const FOODS={manana:[['☕','Café'],['🥐','Dulce']],mediodia:[['🍲','Sopa'],['🍕','Pizza']],noche:[['🍔','Hamburguesa'],['🍗','Pollo']]};
@@ -115,7 +119,7 @@ function render(){
  $('coins').textContent=S.coins;
  if(room==='sleep')$('room').classList.toggle('dark',S.asleep);
  if(!S.asleep&&!busy)face('o');
- $('accHat').textContent=S.accessories.hat||'';$('accEyes').textContent=S.accessories.eyes||'';$('accNeck').textContent=S.accessories.neck||'';
+ ['hat','eyes','neck'].forEach(slot=>{const el=$(slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck');el.textContent=S.accessories[slot]||'';el.style.fontSize=(slot==='hat'?48:slot==='eyes'?36:34)*(S.accessorySizes[slot]||100)/100+'px';});
 }
 // El reloj avanza 30 minutos de juego cada 30 segundos reales.
 setInterval(()=>{S.min+=30;if(S.min>=24*60){S.min-=24*60;S.day++;S.bathM=S.bathN=false;S.meals={};S.pettedToday=false;S.sleepDoneToday=false}
@@ -184,7 +188,10 @@ function openM(t){const b=$('mbody');
  else b.innerHTML=`<h2>🎁 Premios</h2>${MIL.map(([id,n,d])=>`<div class="item ${S.claimed[id]?'done':''}"><b>${S.claimed[id]?'🏆':'🔒'} ${n}</b><br><span class="sub">${d}</span><br>${S.claimed[id]?REWARD:''}</div>`).join('')}<p class="sub">Monedas ganadas en total: ${S.earned}</p><button class="btn" style="background:#ec4899;width:100%" onclick="$('modal').classList.remove('on')">Cerrar</button>`;
  $('modal').classList.add('on')}
 const accessoryOptions={hat:['🧢','👑','🎩','👒','🎓','🎀'],eyes:['🕶️','🤓','🥽','👓'],neck:['🧣','🎀','❤️','🌼','⭐']};
-function setAccessory(slot,item){S.accessories[slot]=item;const target=slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck';$(target).textContent=item;document.querySelectorAll('[data-slot="'+slot+'"]').forEach(b=>b.classList.toggle('on',b.dataset.item===item));save();}
-$('accessories').innerHTML=Object.entries(accessoryOptions).map(([slot,items])=>'<div class="accessory-group"><strong>'+({hat:'CABEZA',eyes:'OJOS',neck:'CUELLO'}[slot])+'</strong>'+items.map(item=>'<button type="button" data-slot="'+slot+'" data-item="'+item+'" onclick="setAccessory(\''+slot+'\',\''+item+'\')" aria-label="Poner '+item+'">'+item+'</button>').join('')+'</div>').join('');
+function setAccessory(slot,item){S.accessories[slot]=item;const target=slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck';$(target).textContent=item;$(target).style.fontSize=(slot==='hat'?48:slot==='eyes'?36:34)*(S.accessorySizes[slot]||100)/100+'px';document.querySelectorAll('[data-slot="'+slot+'"]').forEach(b=>b.classList.toggle('on',b.dataset.item===item));const range=$('size-'+slot),out=$('sizeval-'+slot);if(range)range.value=S.accessorySizes[slot]||100;if(out)out.textContent=(S.accessorySizes[slot]||100)+'%';save();}
+function resizeAccessory(slot,value){S.accessorySizes[slot]=Number(value);const target=slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck';$(target).style.fontSize=(slot==='hat'?48:slot==='eyes'?36:34)*Number(value)/100+'px';$('sizeval-'+slot).textContent=value+'%';save();}
+function removeAccessory(slot){setAccessory(slot,'');}
+$('accessories').innerHTML=Object.entries(accessoryOptions).map(([slot,items])=>{const label={hat:'CABEZA',eyes:'OJOS',neck:'CUELLO'}[slot];return '<div class="accessory-group"><strong>'+label+'</strong>'+items.map(item=>'<button type="button" data-slot="'+slot+'" data-item="'+item+'" onclick="setAccessory(\''+slot+'\',\''+item+'\')" aria-label="Poner '+item+'">'+item+'</button>').join('')+'<div class="accessory-tools"><span>Tamaño</span><input id="size-'+slot+'" type="range" min="50" max="180" step="5" value="100" oninput="resizeAccessory(\''+slot+'\',this.value)"><output id="sizeval-'+slot+'">100%</output></div><div class="accessory-tools"><button type="button" onclick="removeAccessory(\''+slot+'\')">✖ Cancelar / quitar</button></div></div>';}).join('');
+['hat','eyes','neck'].forEach(slot=>{const range=$('size-'+slot);range.value=S.accessorySizes[slot]||100;$('sizeval-'+slot).textContent=(S.accessorySizes[slot]||100)+'%';});
 show(S.asleep?'sleep':'kitchen');Object.entries(S.accessories).forEach(([slot,item])=>setAccessory(slot,item));
 </script></body></html>
