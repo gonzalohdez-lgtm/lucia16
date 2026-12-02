@@ -19,7 +19,8 @@ h1{font-size:18px;margin:0}.sub{font-size:11px;opacity:.7}
 .room{position:relative;width:100%;max-width:440px;height:400px;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px #0002;transition:background .6s}
 .room.kitchen{background:linear-gradient(#ffedd5,#fed7aa)}.room.bath{background:linear-gradient(#e0f2fe,#bae6fd)}.room.play{background:linear-gradient(#fce7f3,#fbcfe8)}.room.sleep{background:linear-gradient(#fef9c3,#e9d5ff)}.room.sleep.dark{background:linear-gradient(#0f172a,#1e1b4b)}
 .label{position:absolute;top:10px;width:100%;text-align:center;font-size:11px;font-weight:800;letter-spacing:.15em;opacity:.55;text-transform:uppercase}
-#pet{position:absolute;left:50%;top:48%;width:190px;height:190px;transform:translate(-50%,-50%);cursor:pointer;z-index:2}
+#pet{position:absolute;left:50%;top:50%;width:190px;height:190px;transform:translate(-50%,-50%);transform-origin:50% 50%;cursor:pointer;z-index:2;animation:none!important;transition:none!important}
+#pet>svg{display:block;position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%}
 #pet svg{width:100%;height:100%;overflow:visible}
 .pet-accessory{position:absolute;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;filter:drop-shadow(0 3px 2px #0004);white-space:nowrap;line-height:1}
 #accHat{top:-8px;font-size:48px}#accEyes{top:72px;font-size:36px}#accNeck{top:135px;font-size:34px}
@@ -29,7 +30,7 @@ h1{font-size:18px;margin:0}.sub{font-size:11px;opacity:.7}
 .accessory-group strong{display:block;font-size:10px;margin-bottom:5px}
 .accessory-group button{border:0;border-radius:8px;background:#fff;font-size:23px;margin:2px;padding:4px;cursor:pointer}
 .accessory-group button.on{outline:2px solid #ec4899;background:#fce7f3}
-.breathe{animation:br 3s ease-in-out infinite}@keyframes br{50%{transform:scale(1.04,.97)}}
+.breathe{animation:br 3s ease-in-out infinite}@keyframes br{50%{transform:scale(1.025,.985)}}
 .jump{animation:jp .42s}@keyframes jp{40%{transform:scale(1.05,.96)}70%{transform:scale(.98,1.03)}}
 .wiggle{animation:wg .4s}@keyframes wg{25%{transform:scale(1.03,.98)}75%{transform:scale(.98,1.03)}}
 .bubble{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:#fff;border-radius:14px;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 12px #0002;white-space:nowrap;z-index:5;opacity:0;transition:opacity .3s}
@@ -66,8 +67,8 @@ nav button.on{background:#fb923c;color:#fff}nav button span{display:block;font-s
 <main class="room kitchen" id="room">
  <div class="label" id="roomLabel">Cocina</div>
  <div class="bubble" id="say"></div>
- <div id="pet" class="breathe" onclick="pet(event)">
- <svg viewBox="0 0 200 200" aria-label="Soleao, mascota virtual">
+ <div id="pet" onclick="pet(event)">
+ <svg class="breathe" viewBox="0 0 200 200" aria-label="Soleao, mascota virtual">
   <ellipse cx="100" cy="178" rx="55" ry="9" fill="#78350f" opacity=".16"/>
   <path d="M24 111 C20 72 43 39 82 31 C119 20 164 43 176 81 C190 124 169 169 132 179 C94 190 43 176 29 146 C24 136 22 123 24 111Z" fill="#a86a35" stroke="#75421f" stroke-width="5"/>
   <path d="M37 91 C42 55 68 39 101 36 C133 34 157 55 166 84" fill="none" stroke="#d99a5c" stroke-width="8" stroke-linecap="round" opacity=".55"/>
@@ -103,7 +104,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTime
 function say(t,ms=2500){const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
 function floaty(txt,x,y){const r=$('room').getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent=txt;f.style.left=(x-r.left)+'px';f.style.top=(y-r.top)+'px';$('room').appendChild(f);setTimeout(()=>f.remove(),1100)}
 function coin(n){S.coins+=n;S.earned+=n}
-function anim(c){const p=$('pet');p.classList.remove('jump','wiggle');void p.offsetWidth;p.classList.add(c);setTimeout(()=>p.classList.remove(c),500)}
+function anim(c){const p=$('pet').querySelector('svg');p.classList.remove('jump','wiggle');void p.offsetWidth;p.classList.add(c);setTimeout(()=>p.classList.remove(c),500)}
 function face(f){$('eyesO').style.display=f==='o'||f==='eat'?'':'none';$('eyesC').style.display=f==='c'?'':'none';$('eyesH').style.display=f==='h'?'':'none';
  $('mN').style.display=f==='o'||f==='h'?'':'none';$('mO').style.display=f==='eat'?'':'none';$('mS').style.display=f==='c'?'':'none'}
 function look(x,y){const r=$('pet').getBoundingClientRect();[['pL',72],['pR',128]].forEach(([id,cx])=>{const ex=r.left+cx/200*r.width,ey=r.top+105/200*r.height,a=Math.atan2(y-ey,x-ex),d=Math.min(7,Math.hypot(x-ex,y-ey)/20);$(id).setAttribute('cx',cx+Math.cos(a)*d);$(id).setAttribute('cy',105+Math.sin(a)*d)})}
