@@ -12,6 +12,7 @@ import { SecretSafe } from "@/components/SecretSafe";
 import { RelationshipClock } from "@/components/RelationshipClock";
 import { LoveCompass } from "@/components/LoveCompass";
 import { SurpriseMachine } from "@/components/SurpriseMachine";
+import { Day5Cooking } from "@/components/Day5Cooking";
 import { photos, stickerPhotos } from "@/lib/media";
 
 const btn = "pill-button pill-dark";
@@ -58,6 +59,7 @@ function render(day: Day, onLastSurprise: () => void) {
     case "letter": return <Letter21 onLastSurprise={onLastSurprise} />;
     case "journey": return <LuciaJourney />;
     case "wordsearch": return <WordSearch />;
+    case "cooking": return <Day5Cooking />;
     case "fortunecookie": return <FortuneCookie message={day.message} />;
     case "safe": return <SecretSafe code={day.code} message={day.message} />;
     case "relationshipclock": return <RelationshipClock />;
