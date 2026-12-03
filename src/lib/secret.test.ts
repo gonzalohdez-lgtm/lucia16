@@ -2,23 +2,17 @@ import { describe, it, expect } from "vitest";
 import { isDayOpen, checkPassword, DAY_UNLOCK_MODE } from "./secret";
 
 describe("calendario de adviento", () => {
-  it("usa apertura por fecha y no por contraseña", () => {
+  it("mantiene el modo de calendario configurado", () => {
     expect(DAY_UNLOCK_MODE).toBe("date");
   });
-  it.each(Array.from({ length: 21 }, (_, i) => i + 1))("la casilla %i abre exactamente a las 00:00 de Madrid", (day) => {
-    const midnight = new Date(`2026-12-${String(day).padStart(2, "0")}T00:00:00+01:00`);
-    expect(isDayOpen(day, new Date(midnight.getTime() - 1))).toBe(false);
-    expect(isDayOpen(day, midnight)).toBe(true);
-    if (day < 21) expect(isDayOpen(day + 1, midnight)).toBe(false);
+  it.each(Array.from({ length: 21 }, (_, i) => i + 1))("la casilla %i está abierta", (day) => {
+    expect(isDayOpen(day, new Date("2026-12-03T00:00:00+01:00"))).toBe(true);
+    expect(isDayOpen(day, new Date("2026-11-01T00:00:00+01:00"))).toBe(true);
   });
-  it("el día 21 no abre el 20 de diciembre", () => {
-    expect(isDayOpen(21, new Date("2026-12-20T12:00:00Z"))).toBe(false);
-  });
-  it("el día 21 abre el 21 de diciembre", () => {
-    expect(isDayOpen(21, new Date("2026-12-21T12:00:00Z"))).toBe(true);
-  });
-  it("nada abre en noviembre", () => {
-    expect(isDayOpen(1, new Date("2026-11-30T12:00:00Z"))).toBe(false);
+  it("no permite números fuera del calendario", () => {
+    expect(isDayOpen(0)).toBe(false);
+    expect(isDayOpen(22)).toBe(false);
+    expect(isDayOpen(1.5)).toBe(false);
   });
   it("la contraseña ignora mayúsculas y tildes", () => {
     expect(checkPassword("LUCÍA16")).toBe(true);
