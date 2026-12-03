@@ -121,13 +121,13 @@ function render(){
  if(!S.asleep&&!busy)face('o');
  ['hat','eyes','neck'].forEach(slot=>{const el=$(slot==='hat'?'accHat':slot==='eyes'?'accEyes':'accNeck');el.textContent=S.accessories[slot]||'';el.style.fontSize=(slot==='hat'?48:slot==='eyes'?36:34)*(S.accessorySizes[slot]||100)/100+'px';const p=S.accessoryPositions[slot]||{x:50,y:50};el.style.left=p.x+'%';el.style.top=p.y+'%';});
 }
-// El reloj avanza 30 minutos de juego cada 30 segundos reales.
+// El reloj avanza 30 minutos de juego cada 10 segundos reales.
 setInterval(()=>{S.min+=30;if(S.min>=24*60){S.min-=24*60;S.day++;S.bathM=S.bathN=false;S.meals={};S.pettedToday=false;S.sleepDoneToday=false}
  S.h=clamp(S.h-0.8);S.hy=clamp(S.hy-0.75);S.a=clamp(S.a-0.9);
  if(S.asleep){S.sleepTicks++;S.e=clamp(S.e+3.125);if(S.sleepTicks>=(S.sleepIsNap?4:16)){const nap=S.sleepIsNap;S.asleep=false;S.sleepTicks=0;S.sleepIsNap=false;if(!nap){S.e=100;S.sleepDoneToday=true;toast('SOLEAO ha dormido sus 8 horas y se despierta ☀️')}else{S.e=clamp(S.e+12.5);toast('¡Siesta terminada! SOLEAO está más descansado 😴')}if(room==='sleep')show('sleep')}}else S.e=clamp(S.e-1.05);
  if(!S.want&&!S.asleep&&(S.a<55||S.min%240===0)){S.want=S.min;say('🥺 ¡Quiero mimos! Tócame para acariciarme.',6000)}
  if((sleepy()||(hr()>=16&&hr()<18))&&!S.asleep&&S.min%60===0)say(hr()>=16&&hr()<18?'😴 ¡Me apetece una siestecita!':'🥱 Tengo sueño... ¡Llévame a dormir!');
- render();save()},30000);
+ render();save()},10000);
 // mimos
 let busy=false;
 function pet(e){if(S.asleep)return say('💤 Shhh, está durmiendo');if(room!=='kitchen'&&room!=='play')return;
