@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { days, dayIcons } from "@/lib/days";
 import { DayContent } from "@/components/DayContent";
 import { RiverScene } from "@/components/RiverScene";
@@ -22,10 +22,21 @@ export const Route = createFileRoute("/")({
 
 function Advent() {
   const [selected, setSelected] = useState<number | null>(null);
+  const [, setClock] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [river, setRiver] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
   const closeRiver = useCallback(() => setRiver(false), []);
-  const isAvailable = (i: number) => i >= 0 && i < days.length;
+  const isAvailable = (i: number) => {
+    if (i < 3) return true;
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+    const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    const year = Number(date.year), month = Number(date.month), day = Number(date.day);
+    return year > 2026 || (year === 2026 && month === 12 && day >= i + 1);
+  };
   const open = (i: number) => setSelected(i);
 
   return (
@@ -41,8 +52,8 @@ function Advent() {
           {days.map((d, i) => {
             const available = isAvailable(i);
             return (
-              <button key={i} onClick={() => open(i)}
-                className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border border-border font-serif text-3xl shadow-sm transition hover:-translate-y-1 ${i === 20 ? "bg-accent" : "bg-card"} ${available ? "hover:bg-secondary" : "opacity-60"}`}>
+              <button key={i} onClick={() => { if (available) open(i); }} aria-disabled={!available}
+                className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border border-border font-serif text-3xl shadow-sm transition ${i === 20 ? "bg-accent" : "bg-card"} ${available ? "cursor-pointer hover:-translate-y-1 hover:bg-secondary" : "cursor-not-allowed opacity-45"}`}>
                 {i + 1}
                 <span className="text-base">{available ? dayIcons[d.type] : "🔒"}</span>
               </button>
