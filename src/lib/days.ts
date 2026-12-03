@@ -23,6 +23,7 @@ export type Day =
   | { type: "letter"; title: string }
   | { type: "journey"; title: string }
   | { type: "wordsearch"; title: string }
+  | { type: "cooking"; title: string }
   | { type: "fortunecookie"; title: string; message: string }
   | { type: "safe"; title: string; code: string; message: string }
   | { type: "relationshipclock"; title: string }
@@ -37,6 +38,7 @@ export type Day =
   | { type: "memorymuseum"; title: string };
 
 export const dayIcons: Record<Day["type"], string> = {
+  cooking: "👨‍🍳",
   worldmap: "🔎",
   pou: "🤎",
   wrapped: "📊",
@@ -52,7 +54,7 @@ export const days: Day[] = [
   { type: "puzzle", title: "Un puzle de nosotros", image: puzzleDay2Image, reward: "¡Puzle completado! Qué bien salimos 🩵" },
   { type: "pou", title: "SOLEAO ☀️", url: "/pou.html" },
   { type: "racing", title: "Lucía ♥ Gonzalo Racing", url: "https://luygof1.lovable.app" },
-  { type: "wordsearch", title: "Sopa de letras 🩵" },
+  { type: "cooking", title: "L&G Cooking Tour · Chef por un día 🍳" },
   { type: "photodates", title: "Une nuestros recuerdos con sus fechas 📸" },
   { type: "surprisechoice", title: "Elige tu sorpresa 🎁" },
   { type: "couplequestions", title: "Hablemos de nuestro futuro 💗" },
