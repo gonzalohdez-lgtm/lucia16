@@ -107,7 +107,7 @@ const clamp=v=>Math.max(0,Math.min(100,v));
 function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2200)}
 function say(t,ms=2500){const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
 function floaty(txt,x,y){const r=$('room').getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent=txt;f.style.left=(x-r.left)+'px';f.style.top=(y-r.top)+'px';$('room').appendChild(f);setTimeout(()=>f.remove(),1100)}
-function coin(n){S.coins+=n;S.earned+=n}
+function coin(n){S.coins+=n;S.earned+=n;save()}
 function anim(c){const p=$('pet').querySelector('svg');p.classList.remove('jump','wiggle');void p.offsetWidth;p.classList.add(c);setTimeout(()=>p.classList.remove(c),500)}
 function face(f){$('eyesO').style.display=f==='o'||f==='eat'?'':'none';$('eyesC').style.display=f==='c'?'':'none';$('eyesH').style.display=f==='h'?'':'none';
  $('mN').style.display=f==='o'||f==='h'?'':'none';$('mO').style.display=f==='eat'?'':'none';$('mS').style.display=f==='c'?'':'none'}
