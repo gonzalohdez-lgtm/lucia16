@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { days, dayIcons } from "@/lib/days";
-import { isDayOpen } from "@/lib/secret";
 import { DayContent } from "@/components/DayContent";
 import { RiverScene } from "@/components/RiverScene";
 import { Button } from "@/components/ui/button";
@@ -25,27 +24,9 @@ function Advent() {
   const [selected, setSelected] = useState<number | null>(null);
   const [river, setRiver] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
-  const [now, setNow] = useState<Date | null>(null);
-  const [locked, setLocked] = useState<number | null>(null);
-
-  useEffect(() => {
-    const refresh = () => setNow(new Date());
-    refresh();
-    const timer = window.setInterval(refresh, 1000);
-    window.addEventListener("focus", refresh);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("focus", refresh);
-    };
-  }, []);
-
   const closeRiver = useCallback(() => setRiver(false), []);
-  const isAvailable = (i: number) =>
-    !!(now && isDayOpen(i + 1, now));
-  const open = (i: number) => {
-    if (isDayOpen(i + 1, new Date())) setSelected(i);
-    else setLocked(i);
-  };
+  const isAvailable = (i: number) => i >= 0 && i < days.length;
+  const open = (i: number) => setSelected(i);
 
   return (
     <main className="relative min-h-screen bg-background px-5 py-14 text-foreground">
@@ -69,17 +50,6 @@ function Advent() {
           })}
         </div>
       </div>
-
-      {locked !== null && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/40 p-4" onClick={() => setLocked(null)}>
-          <div className="w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <p className="text-5xl">🔒</p>
-            <p className="mt-4 text-lg">{locked === 0 ? "La primera casilla se abre el 1 de diciembre a las 00:00 (hora de España peninsular)." : `Esta casilla se abre el ${locked + 1} de diciembre a las 00:00 (hora de Madrid).`}</p>
-            <p className="mt-1 text-sm text-muted-foreground">Un poquito de paciencia 🩵</p>
-            <button onClick={() => setLocked(null)} className="pill-button mt-6 border border-border">Vale</button>
-          </div>
-        </div>
-      )}
 
       {selected !== null && days[selected]?.type === "pou" && (
         <section role="dialog" aria-modal="true" aria-label="Día 3: Pou Romántico" className="fixed inset-0 z-50 flex flex-col bg-background">
