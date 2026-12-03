@@ -31,7 +31,7 @@ function Advent() {
   const [noteOpen, setNoteOpen] = useState(false);
   const closeRiver = useCallback(() => setRiver(false), []);
   const isAvailable = (i: number) => {
-    if (i < 3) return true;
+    if (i < 4) return true;
     const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
     const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
     const year = Number(date.year), month = Number(date.month), day = Number(date.day);
