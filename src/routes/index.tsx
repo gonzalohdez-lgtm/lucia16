@@ -34,7 +34,7 @@ function Advent() {
     if (i < 4) return true;
     const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
     const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
-    const year = Number(date.year), month = Number(date.month), day = Number(date.day);
+    const year = Number(date["year"]), month = Number(date["month"]), day = Number(date["day"]);
     return year > 2026 || (year === 2026 && month === 12 && day >= i + 1);
   };
   const open = (i: number) => setSelected(i);
