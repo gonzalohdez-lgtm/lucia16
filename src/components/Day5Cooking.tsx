@@ -30,27 +30,39 @@ export function Day5Cooking() {
           height: 100dvh;
           max-width: none;
           aspect-ratio: auto;
+          border: 0;
           border-radius: 0;
-          background: #120703;
+          background: #080d19;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
         .day5-game-frame:fullscreen iframe {
-          width: 100%;
+          width: min(100vw, 56.25dvh);
           height: 100%;
+          max-height: 100dvh;
+        }
+        @media (max-width: 640px) {
+          .day5-game-frame:not(:fullscreen) {
+            width: min(100%, 430px);
+          }
         }
       `}</style>
 
-      <div
-        ref={gameFrame}
-        className="day5-game-frame relative aspect-video w-full overflow-hidden rounded-2xl border border-amber-300/40 bg-slate-950 shadow-2xl"
-      >
-        <iframe
-          title="Cocina Loca Deluxe — juego del día 5"
-          src="/cocina-loca-deluxe.html"
-          className="absolute inset-0 block h-full w-full border-0"
-          allow="autoplay; fullscreen"
-          allowFullScreen
-          loading="eager"
-        />
+      <div className="flex justify-center">
+        <div
+          ref={gameFrame}
+          className="day5-game-frame relative aspect-[9/16] w-full max-w-[430px] overflow-hidden rounded-2xl border border-amber-300/40 bg-slate-950 shadow-2xl"
+        >
+          <iframe
+            title="Cocina Loca Deluxe — juego del día 5"
+            src="/cocina-loca-deluxe.html"
+            className="absolute inset-0 block h-full w-full border-0"
+            allow="autoplay; fullscreen"
+            allowFullScreen
+            loading="eager"
+          />
+        </div>
       </div>
 
       <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
