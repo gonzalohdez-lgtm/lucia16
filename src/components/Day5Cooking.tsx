@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 type Dish = { id: string; name: string; emoji: string; price: number; prep: string[]; time: number };
 type Customer = { id: number; dish: string; patience: number; max: number };
-type Save = { coins: number; best: number; unlocked: number; served: number };
+type Save = { coins: number; best: number; unlocked: number; served: number; upgrade: number };
 
 const restaurants = [
   { name: "Burger House", subtitle: "La hamburguesería", emoji: "🍔", floor: "from-amber-100 to-orange-200", dishes: [
@@ -23,11 +23,11 @@ const restaurants = [
 ];
 
 const faces = ["👩🏻", "👨🏽", "👩🏾", "🧑🏼", "👨🏻", "👩🏼", "🧑🏽"];
-const initialSave: Save = { coins: 0, best: 0, unlocked: 0, served: 0 };
+const initialSave: Save = { coins: 0, best: 0, unlocked: 0, served: 0, upgrade: 0 };
 
 export function Day5Cooking() {
   const [save, setSave] = useState<Save>(() => {
-    try { return { ...initialSave, ...JSON.parse(localStorage.getItem("lucia-day5-cooking-v1") || "{}") }; } catch { return initialSave; }
+    try { return typeof window === "undefined" ? initialSave : { ...initialSave, ...JSON.parse(window.localStorage.getItem("lucia-day5-cooking-v1") || "{}") }; } catch { return initialSave; }
   });
   const [restaurant, setRestaurant] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -38,7 +38,7 @@ export function Day5Cooking() {
   const [feedback, setFeedback] = useState("¡A cocinar! Consigue monedas para abrir nuevos restaurantes.");
   const [roundCoins, setRoundCoins] = useState(0);
   const [combo, setCombo] = useState(0);
-  const [upgrade, setUpgrade] = useState(0);
+  const [upgrade, setUpgrade] = useState(save.upgrade || 0);
   const [showGuide, setShowGuide] = useState(false);
 
   const venue = restaurants[restaurant];
@@ -108,7 +108,7 @@ export function Day5Cooking() {
   const buyUpgrade = () => {
     const cost = 60 + upgrade * 60;
     if (save.coins < cost || upgrade >= 3) return;
-    saveNow({ ...save, coins: save.coins - cost });
+    saveNow({ ...save, coins: save.coins - cost, upgrade: upgrade + 1 });
     setUpgrade(v => v + 1);
     setFeedback("¡Cocina mejorada! Prepararás más rápido y los clientes tendrán más paciencia.");
   };
