@@ -20,7 +20,7 @@ let dpr=1,sc=1,ox=0,oy=0,t=0,scene='menu',G=null,tr=null,disp=0,hudBump=0,pend=n
 let parts=[],floats=[],fly=[],ui={};
 let S={c:750,own:[1,0,0,0,0],lv:[0,0,0,0,0],up:[0,0,0,0]};
 try{const j=JSON.parse(localStorage.getItem('cl_deluxe_v3')||'null');if(j&&j.own)S=j;else{const old=JSON.parse(localStorage.getItem('lucia-day5-cooking-v1')||'null');if(old){S.c=Math.max(750,Number(old.coins)||0);S.own=[1,old.unlocked>=1?1:0,old.unlocked>=2?1:0,0,0];S.lv=[old.best>0?1:0,0,0,0,0];}}}catch(e){}
-function save(){try{localStorage.setItem('cl_deluxe_v3',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem('cl_deluxe_v3',JSON.stringify(S));if(G&&scene==='play'){const snapshot={...G,drag:null};localStorage.setItem('cl_deluxe_run_v1',JSON.stringify({G:snapshot,scene:'play'}))}else{localStorage.removeItem('cl_deluxe_run_v1')}}catch(e){}}
 disp=S.c;
 
 const REST=[
@@ -50,6 +50,15 @@ const REST=[
     extras:[{e:'🍫',n:'Bombones'},{e:'🧸',n:'Osito Peluche'}]
   }
 ];
+
+
+try{
+  const savedRun=JSON.parse(localStorage.getItem('cl_deluxe_run_v1')||'null');
+  if(savedRun&&savedRun.G&&Number.isInteger(savedRun.G.r)&&REST[savedRun.G.r]){
+    G=savedRun.G;G.R=REST[G.r];G.drag=null;scene='play';selRest=G.r;
+    if(!Array.isArray(G.cust)||!Array.isArray(G.slots))throw new Error('Partida guardada no válida');
+  }
+}catch(e){G=null;scene='menu';try{localStorage.removeItem('cl_deluxe_run_v1')}catch(_){}}
 
 const UP=[
   {n:'Hornos',e:'🔥',desc:'Añade sartenes extra en cocina',cost:[250,600,1400]},
@@ -113,7 +122,7 @@ function startGame(r,lv){
     slots:Array.from({length:6},()=>({st:'e',bump:0,sh:0,p:0,bt:0})),
     trashAnim:0,spawn:.5,end:false,endT:0,stars:0,win:false,bonus:0,sh:[0,0,0,0]
   };
-  disp=S.c;scene='play';parts=[];floats=[];fly=[];
+  disp=S.c;scene='play';parts=[];floats=[];fly=[];save();
 }
 
 const sx=i=>150+(i%3)*130,sy=i=>340+Math.floor(i/3)*105;
@@ -150,6 +159,7 @@ function serve(s,c){
     if(tip>0){S.c+=tip;G.earned+=tip;coinFly(c.x,200,tip,Math.min(6,Math.ceil(tip/4)));flt(c.x,90,'Propina +'+tip,'#7dffb0')}
     c.state='done';c.jump=.8;c.dir=c.x<W/2?-1:1;chime();
   }
+  save();
   return true;
 }
 
@@ -184,7 +194,7 @@ function update(dt){
   }
   fly=fly.filter(c=>c.t<1);
   if(tr){tr.p+=dt/.35;if(tr.p>=1){if(tr.ph===0){tr.cb();tr.ph=1;tr.p=0}else tr=null}}
-  if(scene==='play'&&G)updPlay(dt);
+  if(scene==='play'&&G){updPlay(dt);if(!G._saveTick)G._saveTick=0;G._saveTick+=dt;if(G._saveTick>=1){G._saveTick=0;save()}}
 }
 
 function updPlay(dt){
@@ -691,7 +701,7 @@ function resize(){
   cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
   sc=Math.min(r.width/W,r.height/H);ox=(r.width-W*sc)/2;oy=(r.height-H*sc)/2;
 }
-window.addEventListener('resize',resize);resize();
+window.addEventListener('resize',resize);window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});resize();
 
 let last=performance.now();
 function frame(n){const dt=Math.min((n-last)/1000,1/30);last=n;update(dt);draw();requestAnimationFrame(frame)}
