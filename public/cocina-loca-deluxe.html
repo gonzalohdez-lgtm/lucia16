@@ -128,37 +128,77 @@ function initKitchen3D(){
  try{worldRenderer=new THREE.WebGLRenderer({canvas:worldCanvas,alpha:true,antialias:true,powerPreference:'high-performance'});worldRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));worldCanvas.style.left=ox+'px';worldCanvas.style.top=oy+'px';worldCanvas.style.width=(W*scale)+'px';worldCanvas.style.height=(H*scale)+'px';worldRenderer.setSize(Math.max(1,Math.round(W*scale)),Math.max(1,Math.round(H*scale)),false);worldRenderer.shadowMap.enabled=true;worldRenderer.shadowMap.type=THREE.PCFSoftShadowMap;worldRenderer.outputEncoding=THREE.sRGBEncoding;worldRenderer.toneMapping=THREE.ACESFilmicToneMapping;worldRenderer.toneMappingExposure=1.12;worldRenderer.setClearColor(0,0);worldScene=new THREE.Scene();worldCamera=new THREE.OrthographicCamera(-6,6,10.666,-10.666,.1,100);worldCamera.position.set(0,0,28);worldCamera.lookAt(0,0,0);worldClock=new THREE.Clock();worldReady=true}catch(e){worldReady=false;worldCanvas.style.display='none'}
 }
 function buildKitchen3D(R){
- if(!worldReady)return;while(worldScene.children.length)worldScene.remove(worldScene.children[0]);worldFood=[];worldChef=null;foodSignature='';worldFoodSync=null;const root=new THREE.Group();worldScene.add(root);
+ if(!worldReady)return;
+ while(worldScene.children.length)worldScene.remove(worldScene.children[0]);
+ worldFood=[];worldChef=null;foodSignature='';worldFoodSync=null;
+ const root=new THREE.Group();worldScene.add(root);
  const M=(c,r=.7,m=0,e={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...e});
  const B=(w,h,d,m,x,y,z,cast=true)=>{let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;root.add(o);return o};
  const C=(r,h,m,x,y,z)=>{let o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),m);o.position.set(x,y,z);o.castShadow=true;root.add(o);return o};
- const wall=M(R.wall||0x342c3c,.95),floor=M(R.floor||0x3a2920,.8),tile=M(0x293449,.85),wood=M(0x795037,.75),steel=M(0xb7c2ce,.24,.82),dark=M(0x202a38,.5,.3),accent=M(R.accent,.3,.2,{emissive:new THREE.Color(R.accent),emissiveIntensity:.3}),glass=M(0x8dbbdc,.12,.15,{transparent:true,opacity:.48,emissive:0x17334b,emissiveIntensity:.5});
- B(13,22,.55,wall,0,0,-4,false);B(13,8,.7,floor,0,-7.2,-2.5,false);
+ // Nuevo concepto: restaurante industrial-chic, abierto y luminoso, con acero, nogal y azulejo verde botella.
+ const wall=M(0x173b38,.9),floor=M(0x777d7a,.82),tile=M(0x24534d,.32,.12),wood=M(0x805334,.58,.12),walnut=M(0x4b2d20,.48,.18),steel=M(0xc5cdd1,.22,.82),dark=M(0x18232a,.42,.45),accent=M(R.accent,.28,.18,{emissive:new THREE.Color(R.accent),emissiveIntensity:.24}),glass=M(0x9bd3d0,.12,.12,{transparent:true,opacity:.38,emissive:0x1b5552,emissiveIntensity:.32});
+ const trim=M(0xd3a66d,.3,.7),cabinet=M(0x203b39,.38,.35),cabinetFace=M(0x31534e,.36,.28),ceramic=M(0xf1e8d8,.26,.08),copper=M(0xb87545,.28,.78),warmGlass=M(0xffdca0,.2,.1,{emissive:0xffb95c,emissiveIntensity:.72}),burner=M(0x111820,.26,.82),ring=M(0xd79b54,.24,.72,{emissive:0x8c4c18,emissiveIntensity:.28});
+ // Suelo de hormigón pulido y pared principal de azulejo artesanal.
+ B(13,22,.58,wall,0,0,-4,false);B(13,8,.7,floor,0,-7.2,-2.5,false);
  for(let y=-.2;y<9.5;y+=.72)for(let x=-6.1;x<6.2;x+=.82)B(.79,.69,.035,tile,x,y,-3.68,false);
- [-4.25,0,4.25].forEach(x=>{B(2.05,3,.08,glass,x,5.25,-3.35,false);let f=M(0x465365,.3,.7);B(2.25,.12,.15,f,x,6.82,-3.15,false);B(2.25,.12,.15,f,x,3.68,-3.15,false);B(.12,3.2,.15,f,x-1.08,5.25,-3.15,false);B(.12,3.2,.15,f,x+1.08,5.25,-3.15,false);B(.06,3,.1,f,x,5.25,-3.08,false);B(2.05,.06,.1,f,x,5.25,-3.08,false);B(2.35,.14,.48,wood,x,3.55,-2.8)});
- const bulb=M(0xffe6ae,.22,.05,{emissive:0xffb84d,emissiveIntensity:2});
- [-4.3,0,4.3].forEach((x,i)=>{B(.055,1.05,.055,dark,x,9,-1.7,false);C(.34,.24,M(0x333d4d,.3,.7),x,8.42,-1.7);let b=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),bulb);b.position.set(x,8.22,-1.7);root.add(b);let l=new THREE.PointLight(0xffc878,i===1?2.4:1.6,10,2);l.position.set(x,7.8,2);l.castShadow=i===1;worldScene.add(l)});
- B(5.15,.88,.18,dark,0,1.55,-2.95);B(5.05,.06,.08,accent,0,2.02,-2.82,false);B(5.05,.06,.08,accent,0,1.08,-2.82,false);B(4.65,.55,.06,M(0x171b2b,.25,.3,{emissive:new THREE.Color(R.accent),emissiveIntensity:.48}),0,1.55,-2.82,false);
- [-5,5].forEach(x=>{B(1.7,.12,.58,wood,x,1,-2.5);[0,1,2,3].forEach(j=>C(.12,.48,M([0x4f9a7a,0xc17a45,0x6d83b8,0x9b547d][j],.24,.15),x-.58+j*.38,1.3,-2.4));C(.25,.34,M(0x9a6548),x,-.12,-1.8);for(let k=0;k<5;k++){let l=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),M(0x3d9b69));l.scale.set(.55,1.7,.45);l.position.set(x+Math.cos(k*1.25)*.2,.3+Math.sin(k*1.25)*.12,-1.8);l.rotation.z=(k-2)*.28;root.add(l)}});
- const burner=M(0x111722,.3,.72),ring=M(R.accent,.25,.7,{emissive:new THREE.Color(R.accent),emissiveIntensity:.25});
- [[-2.32,-1.45],[2.32,-1.45],[-2.32,-3.93],[2.32,-3.93],[-2.32,-6.42],[2.32,-6.42]].forEach(([x,y])=>{B(2.08,.92,1.18,dark,x,y-.54,-.55);B(2.16,.13,1.28,steel,x,y-.05,-.48);B(1.95,.05,1.08,M(0x77838f,.25,.8),x,y+.035,-.46);C(.42,.055,burner,x,y+.11,-.35);for(let k=0;k<2;k++){let t=new THREE.Mesh(new THREE.TorusGeometry(.23+k*.105,.035,10,32),k?steel:ring);t.rotation.x=Math.PI/2;t.position.set(x,y+.17,-.35);root.add(t)}for(let k=0;k<4;k++){let n=C(.075,.09,dark,x-.65+(k%2)*.32,y-.22+Math.floor(k/2)*.13,.18);n.rotation.x=Math.PI/2}B(.07,.55,.08,accent,x-1.02,y-.48,.08,false)});
- B(5.5,.28,.9,steel,0,-.05,-.25);B(5,.22,.72,dark,0,.12,-.25);B(.9,1.25,.8,steel,0,.72,-.45);B(.52,1.4,.48,dark,0,1.98,-.6);
-
- // Arquitectura y acabado del restaurante: molduras, estantes, campana y módulos inferiores.
- const trim=M(0xe4c99b,.34,.48),cabinet=M(0x263244,.42,.42),cabinetFace=M(0x3c4b60,.38,.38),ceramic=M(0xf4e8d5,.28,.08),copper=M(0xb87545,.3,.72),warmGlass=M(0xffdca0,.22,.12,{emissive:0xffb95c,emissiveIntensity:.65});
- B(12.7,.22,.28,trim,0,9.95,-3.25,false);
- [-5.85,5.85].forEach(x=>{B(.22,10,.3,wood,x,4.7,-3.25,false);B(.32,.16,.36,trim,x,9.7,-3.18,false);B(.32,.16,.36,trim,x,-.15,-3.18,false)});
- [-5.05,5.05].forEach((x,side)=>{B(1.55,.13,.55,wood,x,2.55,-2.35);B(1.55,.1,.48,wood,x,4.0,-2.35);[-.48,-.16,.16,.48].forEach((dx,j)=>{let jar=C(.105,.38,[glass,ceramic,accent,copper][(j+side)%4],x+dx,2.82,-2.25);jar.scale.y=.8;C(.11,.055,trim,x+dx,3.04,-2.25)});[-.42,0,.42].forEach((dx,j)=>{B(.24,.34,.25,[accent,copper,steel][j],x+dx,4.23,-2.25);C(.13,.08,trim,x+dx,4.43,-2.25)})});
- B(3.2,.22,.95,steel,0,.35,-1.85);B(2.55,.9,.72,dark,0,.88,-2.05);B(2.75,.12,.8,steel,0,1.36,-1.98);B(2.2,.07,.08,warmGlass,0,.28,-1.35,false);
- for(let x=-1.05;x<=1.05;x+=.35)B(.035,.48,.52,trim,x,.86,-1.63,false);
- [-3.65,0,3.65].forEach(x=>{B(3.15,.62,.72,cabinet,x,-8.05,-.65);B(3.18,.09,.78,steel,x,-7.72,-.63);[-1,0,1].forEach(dx=>{B(.88,.43,.075,cabinetFace,x+dx,-8.05,-.245);B(.34,.045,.045,trim,x+dx,-7.91,-.19,false);B(.055,.055,.055,steel,x+dx,-8.02,-.16,false)})});
- B(2.15,.09,.72,wood,-4.55,-6.95,-.35);B(.92,.08,.56,ceramic,-4.65,-6.84,-.03);
+ // Grandes ventanales con marcos de nogal y travesaños de latón.
+ [-4.25,0,4.25].forEach((x,i)=>{
+  B(2.05,3.05,.08,glass,x,5.25,-3.34,false);
+  B(2.24,.13,.18,walnut,x,6.83,-3.18,false);B(2.24,.13,.18,walnut,x,3.67,-3.18,false);
+  B(.14,3.3,.18,trim,x-1.1,5.25,-3.16,false);B(.14,3.3,.18,trim,x+1.1,5.25,-3.16,false);
+  B(.07,3.05,.1,trim,x,5.25,-3.08,false);B(2.1,.07,.1,trim,x,5.25,-3.08,false);
+  B(2.34,.12,.52,wood,x,3.55,-2.8);
+ });
+ // Vigas superiores, molduras y rótulo luminoso.
+ B(12.7,.24,.34,walnut,0,9.95,-3.22,false);
+ [-5.85,5.85].forEach(x=>{B(.28,10,.34,walnut,x,4.7,-3.22,false);B(.36,.16,.4,trim,x,9.7,-3.12,false)});
+ B(5.35,.86,.2,dark,0,1.52,-2.94);B(5.2,.07,.1,trim,0,2.0,-2.8,false);B(5.2,.07,.1,trim,0,1.04,-2.8,false);
+ B(4.78,.57,.07,M(0x102522,.24,.28,{emissive:new THREE.Color(R.accent),emissiveIntensity:.32}),0,1.52,-2.8,false);
+ // Estanterías de especias, tarros de cristal y botellas.
+ [-5.05,5.05].forEach((x,side)=>{
+  B(1.62,.14,.62,walnut,x,2.55,-2.35);B(1.62,.12,.55,walnut,x,4.02,-2.35);
+  [-.52,-.18,.18,.52].forEach((dx,j)=>{C(.105,.38,[glass,ceramic,accent,copper][(j+side)%4],x+dx,2.82,-2.22);C(.11,.055,trim,x+dx,3.04,-2.22)});
+  [-.48,0,.48].forEach((dx,j)=>{B(.23,.35,.24,[accent,copper,steel][j],x+dx,4.25,-2.24);C(.13,.08,trim,x+dx,4.46,-2.24)});
+ });
+ // Campana extractora ancha, de acero cepillado, con filtros visibles.
+ B(3.55,.18,.98,steel,0,.45,-1.82);B(2.9,.86,.76,dark,0,.94,-2.05);B(3.08,.14,.86,steel,0,1.42,-1.96);
+ for(let x=-1.18;x<=1.18;x+=.3)B(.035,.48,.5,trim,x,.94,-1.6,false);
+ B(.92,1.5,.58,steel,0,2.15,-2.1);B(1.12,.12,.7,trim,0,2.92,-2.05,false);
+ // Barra de pase y encimera de preparación.
+ B(5.7,.3,1.02,walnut,0,-.04,-.24);B(5.3,.16,.86,steel,0,.17,-.22);
+ B(1.05,.12,.72,ceramic,-1.65,.28,.18);B(.72,.12,.62,ceramic,1.45,.28,.18);
+ // Seis módulos de cocción, todos con horno frontal, mandos, parrilla y anillos de gas.
+ [[-2.32,-1.45],[2.32,-1.45],[-2.32,-3.93],[2.32,-3.93],[-2.32,-6.42],[2.32,-6.42]].forEach(([x,y],i)=>{
+  B(2.08,.96,1.2,cabinet,x,y-.54,-.55);B(2.16,.14,1.3,steel,x,y-.04,-.48);
+  B(1.92,.52,.08,cabinetFace,x,y-.57,.075);B(1.7,.05,.06,trim,x,y-.37,.12);
+  B(.86,.26,.06,dark,x,y-.55,.16);B(.62,.035,.04,glass,x,y-.55,.205,false);
+  for(let k=0;k<3;k++){let knob=C(.065,.07,trim,x-.55+k*.55,y-.22,.2);knob.rotation.x=Math.PI/2}
+  B(1.92,.05,1.08,M(0x77838f,.24,.82),x,y+.045,-.46);
+  C(.42,.055,burner,x,y+.11,-.35);
+  for(let k=0;k<2;k++){let t=new THREE.Mesh(new THREE.TorusGeometry(.23+k*.105,.035,10,32),k?steel:ring);t.rotation.x=Math.PI/2;t.position.set(x,y+.17,-.35);root.add(t)}
+  for(let k=0;k<4;k++){let n=C(.075,.09,dark,x-.65+(k%2)*.32,y-.22+Math.floor(k/2)*.13,.18);n.rotation.x=Math.PI/2}
+ });
+ // Isla central de emplatado, fregadero y grifería.
+ B(5.8,.34,1.08,walnut,0,-.05,-.25);B(5.35,.13,.9,steel,0,.18,-.25);
+ B(1.15,.075,.68,dark,-1.45,.27,-.03);B(.82,.045,.48,glass,-1.45,.32,-.02);
+ C(.045,.65,steel,-1.45,.62,-.06);C(.12,.06,trim,-1.45,.96,-.06);
+ B(.78,.08,.56,ceramic,1.45,.29,-.02);
+ // Armarios inferiores con puertas y tiradores de latón.
+ [-3.65,0,3.65].forEach(x=>{B(3.15,.66,.76,cabinet,x,-8.05,-.65);B(3.18,.1,.82,steel,x,-7.7,-.63);[-1,0,1].forEach(dx=>{B(.88,.45,.075,cabinetFace,x+dx,-8.05,-.245);B(.32,.045,.045,trim,x+dx,-7.9,-.19,false);B(.055,.055,.055,steel,x+dx,-8.02,-.16,false)})});
+ // Barra lateral con platos apilados y frascos.
+ B(2.15,.1,.72,walnut,-4.55,-6.95,-.35);B(.92,.08,.56,ceramic,-4.65,-6.84,-.03);
  [-4.9,-4.48,-4.06].forEach((x,i)=>{C(.15,.12,[copper,steel,accent][i],x,-6.76,.02);C(.095,.035,trim,x,-6.68,.02)});
- [-5.25,-4.72,4.72,5.25].forEach((x,i)=>{B(.055,.55,.055,copper,x,1.15,-1.35,false);let u=C(.105,.16,steel,x,.82,-1.35);u.rotation.z=i%2?.35:-.35;B(.28,.055,.055,trim,x,.58,-1.35,false)});
- const grout=M(0x182332,.9,.05);
- for(let y=-7.55;y>-10.2;y-=.72){B(12.2,.018,.018,grout,0,y,-1.7,false);for(let x=-5.7;x<6;x+=1.2)B(.018,.7,.018,grout,x,y-.34,-1.7,false)}
- [-5.65,5.65].forEach(x=>{B(.34,.48,.12,dark,x,6.85,-2.95);B(.2,.3,.1,warmGlass,x,6.85,-2.86,false);let pl=new THREE.PointLight(0xffc77d,.55,4,2);pl.position.set(x,6.65,-.4);worldScene.add(pl)});
-
+ // Riel de utensilios: sartenes colgantes y cucharones metálicos.
+ B(6.3,.08,.1,trim,0,6.25,-1.75,false);
+ [-2.4,-1.2,0,1.2,2.4].forEach((x,i)=>{B(.045,.62,.045,steel,x,5.94,-1.75,false);let pan=C(.28,.075,dark,x,5.52,-1.75);pan.rotation.x=Math.PI/2;B(.5,.045,.055,steel,x+.28,5.52,-1.75,false)});
+ // Lámparas industriales colgantes con luz cálida.
+ const bulb=M(0xffe6ae,.2,.04,{emissive:0xffb84d,emissiveIntensity:2});
+ [-4.3,0,4.3].forEach((x,i)=>{B(.055,1.05,.055,dark,x,9,-1.7,false);C(.38,.22,copper,x,8.42,-1.7);let b=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),bulb);b.position.set(x,8.22,-1.7);root.add(b);let l=new THREE.PointLight(0xffc878,i===1?2.3:1.55,10,2);l.position.set(x,7.8,2);l.castShadow=i===1;worldScene.add(l)});
+ // Plantas decorativas y luces de pared.
+ [-5,5].forEach(x=>{B(1.7,.12,.58,walnut,x,1,-2.5);[0,1,2,3].forEach(j=>C(.12,.48,M([0x4f9a7a,0xc17a45,0x6d83b8,0x9b547d][j],.24,.15),x-.58+j*.38,1.3,-2.4));C(.25,.34,M(0x9a6548),x,-.12,-1.8);for(let k=0;k<5;k++){let l=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),M(0x3d9b69));l.scale.set(.55,1.7,.45);l.position.set(x+Math.cos(k*1.25)*.2,.3+Math.sin(k*1.25)*.12,-1.8);l.rotation.z=(k-2)*.28;root.add(l)}});
+ [-5.65,5.65].forEach(x=>{B(.34,.48,.12,dark,x,6.85,-2.95);B(.2,.3,.1,warmGlass,x,6.85,-2.86,false);let pl=new THREE.PointLight(0xffc77d,.5,4,2);pl.position.set(x,6.65,-.4);worldScene.add(pl)});
+ // Juntas de suelo, rodapié y detalles de acabado.
+ const grout=M(0x555f60,.9,.05);for(let y=-7.55;y>-10.2;y-=.72){B(12.2,.018,.018,grout,0,y,-1.7,false);for(let x=-5.7;x<6;x+=1.2)B(.018,.7,.018,grout,x,y-.34,-1.7,false)}
  // Chef 3D completo, con uniforme, gorro, cara y brazos articulados.
  const chef=new THREE.Group();root.add(chef);chef.position.set(0,2.25,.95);chef.scale.setScalar(.9);worldChef=chef;
  const skin=M(0xf1bd91,.72),hair=M(0x39251d,.9),coat=M(0xf5f0e7,.5),apron=M(0x9f3426,.48),chefDark=M(0x263244,.6),eye=M(0x25212a,.4),cheek=M(0xe98e83,.7);
