@@ -6,7 +6,7 @@
 (()=> {
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=540,H=960;
-let dpr=1,scale=1,ox=0,oy=0,last=performance.now(),now=0,scene='map',modal='',G=null,drag=null,fx=[],texts=[];let worldCanvas=document.getElementById('world'),worldRenderer=null,worldScene=null,worldCamera=null,worldReady=false,worldClock=null,worldAccentLight=null,worldFood=[],worldChef=null,foodSignature='';
+let dpr=1,scale=1,ox=0,oy=0,last=performance.now(),now=0,scene='map',modal='',G=null,drag=null,fx=[],texts=[];let worldCanvas=document.getElementById('world'),worldRenderer=null,worldScene=null,worldCamera=null,worldReady=false,worldClock=null,worldAccentLight=null,worldFood=[],worldChef=null,foodSignature='',worldFoodSync=null;
 const restaurants=[
  {name:'13 de Marzo',sub:'Sevilla Tradicional',icon:'🏰',bg:'#9f3426',wall:'#fce7d4',accent:'#eab308',floor:'#71351e',cost:0,d:[['🍢','Serranito',5,20],['🍤','Pescaíto',4,15],['🍊','Azahar Shake',3,10]]},
  {name:'Soleao',sub:'Reguetón & Urbano',icon:'🎤',bg:'#4c1d75',wall:'#312052',accent:'#a855f7',floor:'#21103e',cost:500,d:[['🍔','Urban Burger',6,26],['🍗','Alitas Brasa',4,20],['🥤','Shake Neón',3,14]]},
@@ -128,7 +128,7 @@ function initKitchen3D(){
  try{worldRenderer=new THREE.WebGLRenderer({canvas:worldCanvas,alpha:true,antialias:true,powerPreference:'high-performance'});worldRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));worldCanvas.style.left=ox+'px';worldCanvas.style.top=oy+'px';worldCanvas.style.width=(W*scale)+'px';worldCanvas.style.height=(H*scale)+'px';worldRenderer.setSize(Math.max(1,Math.round(W*scale)),Math.max(1,Math.round(H*scale)),false);worldRenderer.shadowMap.enabled=true;worldRenderer.shadowMap.type=THREE.PCFSoftShadowMap;worldRenderer.outputEncoding=THREE.sRGBEncoding;worldRenderer.toneMapping=THREE.ACESFilmicToneMapping;worldRenderer.toneMappingExposure=1.12;worldRenderer.setClearColor(0,0);worldScene=new THREE.Scene();worldCamera=new THREE.OrthographicCamera(-6,6,10.666,-10.666,.1,100);worldCamera.position.set(0,0,28);worldCamera.lookAt(0,0,0);worldClock=new THREE.Clock();worldReady=true}catch(e){worldReady=false;worldCanvas.style.display='none'}
 }
 function buildKitchen3D(R){
- if(!worldReady)return;while(worldScene.children.length)worldScene.remove(worldScene.children[0]);worldFood=[];worldChef=null;foodSignature='';const root=new THREE.Group();worldScene.add(root);
+ if(!worldReady)return;while(worldScene.children.length)worldScene.remove(worldScene.children[0]);worldFood=[];worldChef=null;foodSignature='';worldFoodSync=null;const root=new THREE.Group();worldScene.add(root);
  const M=(c,r=.7,m=0,e={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...e});
  const B=(w,h,d,m,x,y,z,cast=true)=>{let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;root.add(o);return o};
  const C=(r,h,m,x,y,z)=>{let o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),m);o.position.set(x,y,z);o.castShadow=true;root.add(o);return o};
@@ -190,16 +190,16 @@ function buildKitchen3D(R){
    else {addSphere(0,.34,0,.28,.13,.27,0xd9a64a);addSphere(0,.47,0,.24,.09,.23,0xf4d9a1)}
    g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g;
  }
- function syncFood3D(){
+ worldFoodSync=()=>{
    if(!G||scene!=='play')return;let sig=G.slots.map((s,i)=>s.st==='e'?'':s.st+':'+(s.d?s.d[0]:'')+':'+i).join('|');
    if(sig===foodSignature)return;foodSignature=sig;
    worldFood.forEach(o=>{if(o)root.remove(o)});worldFood=[];
    G.slots.forEach((s,i)=>{if(s.st==='e'||!s.d)return;let col=i%2===0?-2.33:2.33,row=Math.floor(i/2),yy=-1.44-row*2.49;let o=makeFood(s.d[0]);o.position.set(col,yy,.65);o.scale.setScalar(s.st==='b'?.9:1);root.add(o);worldFood[i]=o});
- }
+ };
  worldScene.add(new THREE.HemisphereLight(0xffe8cb,0x182235,1.55));let key=new THREE.DirectionalLight(0xffe1b5,2);key.position.set(-5,8,12);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;worldScene.add(key);worldAccentLight=new THREE.PointLight(new THREE.Color(R.accent),1.2,14,2);worldAccentLight.position.set(0,1.4,4);worldScene.add(worldAccentLight);
  const n=80,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*11;p[i*3+1]=(Math.random()-.5)*18;p[i*3+2]=1.4+Math.random()*2}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));root.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffe2b2,size:.045,transparent:true,opacity:.45,depthWrite:false})));
 }
-function renderKitchen3D(){if(!worldReady)return;worldCanvas.style.display=scene==='play'?'block':'none';if(scene==='play'&&!modal){if(worldAccentLight)worldAccentLight.intensity=1.05+Math.sin(worldClock.getElapsedTime()*1.8)*.16;if(worldChef){let t=worldClock.getElapsedTime();worldChef.position.y=2.25+Math.sin(t*2.1)*.045;worldChef.userData.arms.forEach(a=>{a.pivot.rotation.z=a.side*(Math.sin(t*2.7)*.12+.05)})}syncFood3D();worldFood.forEach((o,i)=>{if(o){let s=G&&G.slots[i];if(s&&s.st==='c')o.rotation.y+=.012;if(s&&s.st==='r')o.position.y+=Math.sin(worldClock.getElapsedTime()*5+i)*.0015}});worldRenderer.render(worldScene,worldCamera)}}
+function renderKitchen3D(){if(!worldReady)return;worldCanvas.style.display=scene==='play'?'block':'none';if(scene==='play'&&!modal){if(worldAccentLight)worldAccentLight.intensity=1.05+Math.sin(worldClock.getElapsedTime()*1.8)*.16;if(worldChef){let t=worldClock.getElapsedTime();worldChef.position.y=2.25+Math.sin(t*2.1)*.045;worldChef.userData.arms.forEach(a=>{a.pivot.rotation.z=a.side*(Math.sin(t*2.7)*.12+.05)})}if(worldFoodSync)worldFoodSync();worldFood.forEach((o,i)=>{if(o){let s=G&&G.slots[i];if(s&&s.st==='c')o.rotation.y+=.012;if(s&&s.st==='r')o.position.y+=Math.sin(worldClock.getElapsedTime()*5+i)*.0015}});worldRenderer.render(worldScene,worldCamera)}}
 
 function draw(){renderKitchen3D();ctx.setTransform(1,0,0,1,0,0);if(worldReady&&scene==='play'){ctx.clearRect(0,0,canvas.width,canvas.height)}else{ctx.fillStyle='#080d19';ctx.fillRect(0,0,canvas.width,canvas.height)}ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();if(scene==='map')drawMap();else{drawPlay();drawHUD();if(G.end)drawEnd()}drawModal();drawVignette();fx.forEach(p=>{ctx.save();ctx.globalAlpha=1-p.l/p.m;ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,2.5+(1-p.l/p.m)*3,0,Math.PI*2);ctx.fill();ctx.restore()});ctx.globalAlpha=1;texts.forEach(p=>{ctx.globalAlpha=1-p.l; text(p.s,p.x,p.y,15,p.c)});ctx.globalAlpha=1;ctx.restore()}
 function point(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/scale,y:(e.clientY-r.top-oy)/scale}}
