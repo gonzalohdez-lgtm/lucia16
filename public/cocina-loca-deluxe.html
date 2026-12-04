@@ -301,7 +301,7 @@ function buildKitchen3D(R){
  // Patatas fritas individuales y aperitivos modelados, no iconos planos.
  for(let i=0;i<16;i++){
   const x=-6.02+(i%4)*.27,z=-1.82+Math.floor(i/4)*.23;
-  let fry=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.26,4,8),foodGold);fry.position.set(x,.64+(i%3)*.018,z);fry.rotation.z=(i%2?.18:-.14);fry.rotation.x=.12;fry.castShadow=true;root.add(fry);
+  let fry=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.35,10),foodGold);fry.position.set(x,.64+(i%3)*.018,z);fry.rotation.z=(i%2?.18:-.14);fry.rotation.x=.12;fry.castShadow=true;root.add(fry);
  }
  for(let i=0;i<6;i++){
   let croq=new THREE.Mesh(new THREE.SphereGeometry(.14,18,14),bread);croq.scale.set(1,.72,.72);croq.position.set(-4.95,.62,-1.5+(i%3)*.28);croq.castShadow=true;root.add(croq);
