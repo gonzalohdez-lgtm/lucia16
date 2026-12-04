@@ -170,7 +170,7 @@ function buildKitchen3D(R){
  sph(.055,eye,-.14,.99,.39);sph(.055,eye,.14,.99,.39);sph(.055,cheek,-.27,.83,.31,.8,.55,.45);sph(.055,cheek,.27,.83,.31,.8,.55,.45);
  let smile=new THREE.Mesh(new THREE.TorusGeometry(.105,.018,8,20,Math.PI),M(0x873f38));smile.position.set(0,.79,.38);smile.rotation.z=Math.PI;chef.add(smile);
  const arms=[];
- [-1,1].forEach(side=>{let pivot=new THREE.Group();pivot.position.set(side*.43,.42,.02);chef.add(pivot);let upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,5,10),coat);upper.position.set(side*.12,-.24,.02);upper.rotation.z=side*-.22;upper.castShadow=true;pivot.add(upper);let hand=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),skin);hand.position.set(side*.22,-.52,.04);hand.castShadow=true;pivot.add(hand);arms.push({pivot,side})});
+ [-1,1].forEach(side=>{let pivot=new THREE.Group();pivot.position.set(side*.43,.42,.02);chef.add(pivot);let upper=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.48,16),coat);upper.position.set(side*.12,-.24,.02);upper.rotation.z=side*-.22;upper.castShadow=true;pivot.add(upper);let shoulder=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),coat);shoulder.position.set(side*.12,0,.02);pivot.add(shoulder);let elbow=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),coat);elbow.position.set(side*.12,-.48,.02);pivot.add(elbow);let hand=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),skin);hand.position.set(side*.22,-.52,.04);hand.castShadow=true;pivot.add(hand);arms.push({pivot,side})});
  chef.userData.arms=arms;
  // Modelos 3D de comida: cada plato se compone de piezas individuales.
  const foodMat=(hex,rough=.48)=>M(hex,rough,.04);
