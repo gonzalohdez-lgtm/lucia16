@@ -15,3 +15,11 @@ describe("día 13", () => {
     expect(days[13]?.type).toBe("photomemory");
   });
 });
+
+describe("intercambio de los días 5 y 7", () => {
+  it("pone la sorpresa elegible en el día 5 y la cocina en el día 7", () => {
+    expect(days[4]?.type).toBe("surprisechoice");
+    expect(days[6]?.type).toBe("cooking");
+    expect(days[5]?.type).toBe("photodates");
+  });
+});

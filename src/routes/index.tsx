@@ -31,7 +31,7 @@ function Advent() {
   const [noteOpen, setNoteOpen] = useState(false);
   const closeRiver = useCallback(() => setRiver(false), []);
   const isAvailable = (i: number) => {
-    if (i < 5) return true;
+    if (i < 5 || i === 6) return true;
     const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
     const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
     const year = Number(date["year"]), month = Number(date["month"]), day = Number(date["day"]);
@@ -83,9 +83,9 @@ function Advent() {
       )}
 
       {selected !== null && days[selected]?.type === "cooking" && (
-        <section role="dialog" aria-modal="true" aria-label="Día 5: L&G Cooking Tour" className="fixed inset-0 z-50 flex flex-col bg-background">
+        <section role="dialog" aria-modal="true" aria-label={`Día ${selected + 1}: L&G Cooking Tour`} className="fixed inset-0 z-50 flex flex-col bg-background">
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2">
-            <p className="text-sm font-medium">Día 5 · 👨‍🍳 L&G Cooking Tour</p>
+            <p className="text-sm font-medium">Día {selected + 1} · 👨‍🍳 L&G Cooking Tour</p>
             <Button variant="outline" size="icon" aria-label="Cerrar juego" title="Cerrar juego" onClick={() => setSelected(null)}><X /></Button>
           </header>
           <iframe src="/cocina-loca-deluxe.html" title="L&G Cooking Tour" allow="autoplay; fullscreen; gamepad" allowFullScreen className="min-h-0 w-full flex-1 border-0" />
