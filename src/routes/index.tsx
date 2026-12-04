@@ -82,6 +82,16 @@ function Advent() {
         </section>
       )}
 
+      {selected !== null && days[selected]?.type === "cooking" && (
+        <section role="dialog" aria-modal="true" aria-label="Día 5: L&G Cooking Tour" className="fixed inset-0 z-50 flex flex-col bg-background">
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2">
+            <p className="text-sm font-medium">Día 5 · 👨‍🍳 L&G Cooking Tour</p>
+            <Button variant="outline" size="icon" aria-label="Cerrar juego" title="Cerrar juego" onClick={() => setSelected(null)}><X /></Button>
+          </header>
+          <iframe src="/cocina-loca-deluxe.html" title="L&G Cooking Tour" allow="autoplay; fullscreen; gamepad" allowFullScreen className="min-h-0 w-full flex-1 border-0" />
+        </section>
+      )}
+
       {selected !== null && days[selected]?.type !== "racing" && days[selected]?.type !== "pou" && (
         <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-foreground/40 p-4" onClick={() => setSelected(null)}>
           <div className={`my-6 w-full ${(selected === 2 || selected === 16) ? "max-w-6xl p-2 sm:p-5" : "max-w-md p-6 md:p-8"} rounded-3xl bg-card shadow-xl`} onClick={(e) => e.stopPropagation()}>
