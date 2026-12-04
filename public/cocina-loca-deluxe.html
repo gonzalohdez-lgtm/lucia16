@@ -215,7 +215,7 @@ function buildKitchen3D(R){
  const grout=M(0x555f60,.9,.05);for(let y=-7.55;y>-10.2;y-=.72){B(12.2,.018,.018,grout,0,y,-1.7,false);for(let x=-5.7;x<6;x+=1.2)B(.018,.7,.018,grout,x,y-.34,-1.7,false)}
 
  // Escenario 3D con profundidad real: suelo, paredes laterales y mostradores en perspectiva.
- const roomFloor=M(0x263c55,.82,.08),wallSide=M(0x253d58,.78,.08),wallPanel=M(0x3e6681,.58,.12),neon=M(0xff3d8d,.28,.25,{emissive:0xff176f,emissiveIntensity:.65}),blue=M(0x087dba,.3,.22),counterWood=M(0xb87537,.48,.12),counterEdge=M(0x7d2c68,.34,.28),screenMat=M(0x071c2b,.22,.15,{emissive:0x073b58,emissiveIntensity:.4});
+ const roomFloor=M(0x263c55,.82,.08),wallSide=M(0x253d58,.78,.08),wallPanel=M(0x3e6681,.58,.12),neon=M(0x8b6a4e,.48,.22),blue=M(0x087dba,.3,.22),counterWood=M(0xb87537,.48,.12),counterEdge=M(0x7d2c68,.34,.28),screenMat=M(0x071c2b,.22,.15,{emissive:0x073b58,emissiveIntensity:.4});
  // Suelo horizontal amplio: ahora la cocina tiene espacio delante, detrás y a ambos lados.
  B(15,.22,15,roomFloor,0,-8.05,1,false);
  for(let x=-7;x<=7;x+=1.4)B(.018,.012,14,M(0x52667a,.9),x,-7.925,1,false);
@@ -238,7 +238,7 @@ function buildKitchen3D(R){
  });
  // Barra frontal de pase, con espacio de servicio y placas de acero.
  B(7.7,.88,1.15,counterWood,0,-7.1,4.7);B(7.85,.16,1.25,steel,0,-6.58,4.7);
- B(7.9,.075,1.3,counterEdge,0,-6.48,4.7);B(7.5,.035,1.08,neon,0,-6.43,4.7,false);
+ B(7.9,.075,1.3,counterEdge,0,-6.48,4.7);
  // Estantes, pantallas de pedidos y carteles del restaurante al fondo.
  [-4.8,0,4.8].forEach((x,i)=>{
    B(2.35,1.15,.16,dark,x,-.6,-5.82);B(2.18,.92,.035,screenMat,x,-.6,-5.71,false);
@@ -248,6 +248,108 @@ function buildKitchen3D(R){
  // Pequeños focos de techo y vigas que refuerzan la sensación de local cerrado.
  B(15,.24,.3,dark,0,1.45,-5.9,false);B(.24,8,.3,dark,-7.1,-3.1,-5.9,false);B(.24,8,.3,dark,7.1,-3.1,-5.9,false);
  [-5,0,5].forEach(x=>{B(.06,.9,.06,trim,x,1.0,1,false);let lamp=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,.2,24),M(0xffd77b,.3,.1,{emissive:0xffb52f,emissiveIntensity:.7}));lamp.position.set(x,.48,1);root.add(lamp);let pl=new THREE.PointLight(0xffc66b,1.5,8,2);pl.position.set(x,.2,1);worldScene.add(pl)});
+
+
+ // Equipamiento de cocina con proporciones y acabados de videojuego comercial.
+ // Los modelos usan piezas separadas, bordes redondeados visualmente y materiales PBR.
+ const porcelain=M(0xf1eee6,.22,.04),blackGlass=M(0x101820,.12,.48),rubber=M(0x20262b,.82,.02),foodGreen=M(0x6f9d42,.72),foodRed=M(0xb84935,.62),foodGold=M(0xe4b34c,.58),bread=M(0xc58a45,.78),sauce=M(0xd94e32,.3,.04),steelDark=M(0x46525a,.3,.72),plastic=M(0x252f37,.52,.12),labelWhite=M(0xf1eadb,.7);
+ const roundedBox=(w,h,d,mat,x,y,z,rad=.08)=>{
+  const shape=new THREE.Shape();shape.moveTo(-w/2+rad,-h/2);shape.lineTo(w/2-rad,-h/2);shape.quadraticCurveTo(w/2,-h/2,w/2,-h/2+rad);shape.lineTo(w/2,h/2-rad);shape.quadraticCurveTo(w/2,h/2,w/2-rad,h/2);shape.lineTo(-w/2+rad,h/2);shape.quadraticCurveTo(-w/2,h/2,-w/2,h/2-rad);shape.lineTo(-w/2,-h/2+rad);shape.quadraticCurveTo(-w/2,-h/2,-w/2+rad,-h/2);
+  const geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:Math.min(rad*.32,.035),bevelThickness:Math.min(rad*.32,.035),curveSegments:5});
+  geo.center();const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;root.add(o);return o;
+ };
+ const torus=(r,t,mat,x,y,z,rx=0)=>{let o=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,36),mat);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;root.add(o);return o};
+ const sphere=(r,mat,x,y,z,sx=1,sy=1,sz=1)=>{let o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;root.add(o);return o};
+ // Vitrocerámica profesional negra, cuatro zonas y mandos táctiles.
+ roundedBox(1.95,.105,1.42,blackGlass,-3.95,.36,.25,.12);
+ roundedBox(1.86,.035,1.32,steelDark,-3.95,.30,.25,.1);
+ [[-.48,-.35],[.48,-.35],[-.48,.35],[.48,.35]].forEach(([dx,dz],i)=>{
+  torus(.255,.018,steelDark,-3.95+dx,.425,.25+dz);
+  torus(.215,.012,M(0x9ca7ad,.28,.62),-3.95+dx,.43,.25+dz);
+  let zone=new THREE.Mesh(new THREE.CircleGeometry(.19,32),M(0x222b32,.18,.45,{emissive:0x101820,emissiveIntensity:.12}));zone.rotation.x=-Math.PI/2;zone.position.set(-3.95+dx,.433,.25+dz);root.add(zone);
+ });
+ for(let i=0;i<4;i++){let led=sphere(.035,M(0x53b9d1,.2,.1,{emissive:0x1b8baa,emissiveIntensity:.8}),-4.55+i*.16,.44,.93,.8,.55,.5)}
+ // Dos sartenes reales: cuerpo cóncavo, borde, base y mango largo.
+ function fryingPan(x,z,scale=1,mat=steelDark){
+  const g=new THREE.Group();root.add(g);g.position.set(x,.49,z);g.scale.setScalar(scale);
+  let body=new THREE.Mesh(new THREE.CylinderGeometry(.43,.34,.12,40,1,true),mat);body.position.y=.02;body.castShadow=true;g.add(body);
+  let base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.035,40),rubber);base.position.y=-.045;g.add(base);
+  let rim=new THREE.Mesh(new THREE.TorusGeometry(.425,.025,12,40),steel);rim.rotation.x=Math.PI/2;rim.position.y=.08;g.add(rim);
+  let handle=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.68,16),rubber);handle.rotation.x=Math.PI/2;handle.position.set(0,.045,.69);handle.castShadow=true;g.add(handle);
+  let grip=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.22,16),dark);grip.rotation.x=Math.PI/2;grip.position.set(0,.045,1.08);g.add(grip);
+  torus(.075,.012,trim,0,.045,1.18,Math.PI/2);
+  return g;
+ }
+ fryingPan(-3.95,.25,.83,steelDark);fryingPan(-3.95,-.35,.66,dark);
+ // Máquina profesional de batidos con base cromada, vaso transparente, cuchillas y tapa.
+ const blenderX=3.65,blenderZ=.22;
+ roundedBox(.78,.52,.72,dark,blenderX,.58,blenderZ,.1);
+ roundedBox(.7,.08,.64,steel,blenderX,.88,blenderZ,.07);
+ for(let i=0;i<3;i++){let btn=sphere(.055,[M(0x4ab6c7,.2,.1,{emissive:0x1d7181,emissiveIntensity:.7}),M(0xe6b04b,.2,.1,{emissive:0x8c5c16,emissiveIntensity:.6}),M(0xd75c52,.2,.1,{emissive:0x84251e,emissiveIntensity:.6})][i],blenderX-.2+i*.2,.68,blenderZ+.37,.85,.85,.45)}
+ let jar=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,.86,32,1,true),glass);jar.position.set(blenderX,1.34,blenderZ);jar.castShadow=true;root.add(jar);
+ torus(.28,.025,steel,blenderX,1.78,blenderZ);
+ let liquid=new THREE.Mesh(new THREE.CylinderGeometry(.225,.19,.3,32),M(0xf1c56d,.22,.02,{transparent:true,opacity:.88}));liquid.position.set(blenderX,1.08,blenderZ);root.add(liquid);
+ roundedBox(.61,.11,.61,plastic,blenderX,1.84,blenderZ,.1);
+ C(.045,.15,steel,blenderX,1.97,blenderZ);
+ // Bandejas gastronorm de aperitivos: patatas, croquetas y aceitunas listas para servir.
+ function gastroTray(x,z,w,d){
+  roundedBox(w,.12,d,steel,x,.39,z,.08);
+  roundedBox(w-.12,.045,d-.12,dark,x,.47,z,.06);
+  for(let i=0;i<4;i++)roundedBox(.025,.025,d-.2,steel,x-w/2+.1+i*(w-.2)/3,.5,z,.01);
+ }
+ gastroTray(-5.45,-1.45,1.55,1.08);
+ // Patatas fritas individuales y aperitivos modelados, no iconos planos.
+ for(let i=0;i<16;i++){
+  const x=-6.02+(i%4)*.27,z=-1.82+Math.floor(i/4)*.23;
+  let fry=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.35,10),foodGold);fry.position.set(x,.64+(i%3)*.018,z);fry.rotation.z=(i%2?.18:-.14);fry.rotation.x=.12;fry.castShadow=true;root.add(fry);
+ }
+ for(let i=0;i<6;i++){
+  let croq=new THREE.Mesh(new THREE.SphereGeometry(.14,18,14),bread);croq.scale.set(1,.72,.72);croq.position.set(-4.95,.62,-1.5+(i%3)*.28);croq.castShadow=true;root.add(croq);
+  sphere(.025,foodGreen,-4.95,.73,-1.5+(i%3)*.28);
+ }
+ // Zona de platos: pila de platos de cerámica con borde esmaltado y separadores.
+ for(let i=0;i<5;i++){
+  let y=.36+i*.075;
+  let plate=new THREE.Mesh(new THREE.CylinderGeometry(.43,.4,.055,48),porcelain);plate.position.set(1.35,y,.36);plate.castShadow=true;root.add(plate);
+  torus(.36,.012,M(0x9aa9b0,.25,.48),1.35,y+.029,.36,Math.PI/2);
+  let well=new THREE.Mesh(new THREE.CylinderGeometry(.28,.29,.012,48),M(0xe4e0d7,.28,.02));well.position.set(1.35,y+.033,.36);root.add(well);
+ }
+ // Cesta de panecillos y recipientes de guarnición.
+ roundedBox(1.12,.1,.76,walnut,2.55,.37,.38,.12);
+ for(let i=0;i<7;i++){
+  let roll=sphere(.16,bread,2.18+(i%3)*.29,.55,.18+Math.floor(i/3)*.22,1,.75,.7);
+  torus(.115,.012,M(0xe4c18b,.8),roll.position.x,.64,roll.position.z);
+ }
+ // Dispensadores de salsas con bomba, etiquetas y botellas de vidrio.
+ [foodRed,foodGold,foodGreen].forEach((mat,i)=>{
+  let x=-2.2+i*.42;
+  let bottle=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.48,20),glass);bottle.position.set(x,.63,.94);root.add(bottle);
+  let fill=new THREE.Mesh(new THREE.CylinderGeometry(.115,.145,.32,20),mat);fill.position.set(x,.57,.94);root.add(fill);
+  C(.055,.16,steel,x,.97,.94);C(.09,.045,plastic,x,1.065,.94);
+  roundedBox(.15,.09,.02,labelWhite,x,.62,1.095,.02);
+ });
+ // Cubo de basura de acero con pedal, tapa abatible y bolsa interior.
+ roundedBox(.82,1.08,.82,steelDark,-5.95,-6.82,2.35,.1);
+ roundedBox(.72,.88,.72,plastic,-5.95,-6.75,2.35,.08);
+ roundedBox(.9,.13,.9,steel,-5.95,-6.25,2.35,.08);
+ roundedBox(.66,.035,.68,dark,-5.95,-6.17,2.35,.08);
+ roundedBox(.23,.06,.12,steel,-5.95,-7.42,2.84,.025);
+ let pedalArm=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.42,10),steel);pedalArm.rotation.x=Math.PI/2;pedalArm.position.set(-5.95,-7.38,2.63);root.add(pedalArm);
+ // Freidora doble con cestas metálicas, asas aislantes y panel de temperatura.
+ roundedBox(1.15,.88,.82,steelDark,5.25,-6.4,-.15,.08);
+ roundedBox(1.04,.12,.72,steel,5.25,-5.91,-.15,.05);
+ for(let i=0;i<2;i++){
+  roundedBox(.42,.42,.48,blackGlass,5.0+i*.5,-5.65,-.15,.04);
+  for(let k=0;k<4;k++){let wire=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.4,8),steel);wire.position.set(4.84+i*.5+k*.1,-5.52,-.15);root.add(wire)}
+  roundedBox(.24,.08,.08,rubber,5.0+i*.5,-5.38,.13,.02);
+ }
+ for(let i=0;i<3;i++)sphere(.035,[foodRed,foodGold,foodGreen][i],5.02+i*.18,-6.1,.28);
+ // Tabla de corte con verduras frescas, cuchillo y marcas de uso.
+ roundedBox(1.22,.075,.82,M(0xc99a62,.76,.02),-1.6,.36,.48,.12);
+ for(let i=0;i<5;i++)sphere(.105,[foodRed,foodGreen,foodGold][i%3],-1.98+(i%3)*.26,.46,.28+Math.floor(i/3)*.28,.9,.7,.9);
+ let knife=new THREE.Mesh(new THREE.BoxGeometry(.55,.025,.11),steel);knife.position.set(-1.35,.49,.63);knife.rotation.y=-.18;root.add(knife);
+ let knifeHandle=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.25,12),walnut);knifeHandle.rotation.z=Math.PI/2;knifeHandle.position.set(-1.04,.49,.63);root.add(knifeHandle);
+ // Texturas de luz más sobrias: eliminar partículas flotantes decorativas.
 
  // Chef 3D completo, con uniforme, gorro, cara y brazos articulados.
  const chef=new THREE.Group();root.add(chef);chef.position.set(0,2.25,.95);chef.scale.setScalar(.9);worldChef=chef;
@@ -327,7 +429,7 @@ function buildKitchen3D(R){
    G.slots.forEach((s,i)=>{if(s.st==='e'||!s.d)return;let col=i%2===0?-2.33:2.33,row=Math.floor(i/2),yy=-1.44-row*2.49;let o=makeFood(s.d[0]);o.position.set(col,yy,.65);o.scale.setScalar(s.st==='b'?.9:1);root.add(o);worldFood[i]=o});
  };
  worldScene.add(new THREE.HemisphereLight(0xffe8cb,0x182235,1.55));let key=new THREE.DirectionalLight(0xffe1b5,2);key.position.set(-5,8,12);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;worldScene.add(key);worldAccentLight=new THREE.PointLight(new THREE.Color(R.accent),1.2,14,2);worldAccentLight.position.set(0,1.4,4);worldScene.add(worldAccentLight);
- const n=80,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*11;p[i*3+1]=(Math.random()-.5)*18;p[i*3+2]=1.4+Math.random()*2}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));root.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffe2b2,size:.045,transparent:true,opacity:.45,depthWrite:false})));
+ 
 }
 function safeBuildKitchen3D(R){
  try{buildKitchen3D(R);return true}
