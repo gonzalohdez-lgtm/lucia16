@@ -6,7 +6,7 @@
 (()=> {
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const W=540,H=960;
-let dpr=1,scale=1,ox=0,oy=0,last=performance.now(),now=0,scene='map',modal='',G=null,drag=null,fx=[],texts=[];let worldCanvas=document.getElementById('world'),worldRenderer=null,worldScene=null,worldCamera=null,worldReady=false,worldClock=null,worldAccentLight=null;
+let dpr=1,scale=1,ox=0,oy=0,last=performance.now(),now=0,scene='map',modal='',G=null,drag=null,fx=[],texts=[];let worldCanvas=document.getElementById('world'),worldRenderer=null,worldScene=null,worldCamera=null,worldReady=false,worldClock=null,worldAccentLight=null,worldFood=[],worldChef=null,foodSignature='';
 const restaurants=[
  {name:'13 de Marzo',sub:'Sevilla Tradicional',icon:'🏰',bg:'#9f3426',wall:'#fce7d4',accent:'#eab308',floor:'#71351e',cost:0,d:[['🍢','Serranito',5,20],['🍤','Pescaíto',4,15],['🍊','Azahar Shake',3,10]]},
  {name:'Soleao',sub:'Reguetón & Urbano',icon:'🎤',bg:'#4c1d75',wall:'#312052',accent:'#a855f7',floor:'#21103e',cost:500,d:[['🍔','Urban Burger',6,26],['🍗','Alitas Brasa',4,20],['🥤','Shake Neón',3,14]]},
@@ -93,9 +93,9 @@ function drawVignette(){
   const metal=ctx.createLinearGradient(p.x-42,p.y-35,p.x+42,p.y+35);metal.addColorStop(0,'rgba(255,255,255,.12)');metal.addColorStop(.5,'rgba(255,255,255,.015)');metal.addColorStop(1,'rgba(0,0,0,.18)');round(p.x-44,p.y-42,88,84,15,metal,'#ffffff22',1);
   if(locked){icon('🔒',p.x,p.y,31);return}
   if(s.st==='e'){ctx.strokeStyle='#ffffff55';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(p.x,p.y,29,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);icon('🍳',p.x,p.y,34);text('LISTO PARA COCINAR',p.x,p.y+37,8,'#cbd5e1', 'center',700)}
-  else if(s.st==='c'){const g=ctx.createRadialGradient(p.x-9,p.y-12,2,p.x,p.y,40);g.addColorStop(0,'#fff6d5');g.addColorStop(.25,'#fbbf24');g.addColorStop(1,'#9a3412');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,29,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f59e0b';ctx.lineWidth=6;ctx.beginPath();ctx.arc(p.x,p.y,37,-Math.PI/2,-Math.PI/2+Math.PI*2*s.p);ctx.stroke();icon(s.d[0],p.x,p.y,34);text(Math.ceil((1-s.p)*s.d[2])+'s',p.x,p.y+39,11,'#fff')}
-  else if(s.st==='r'){ctx.save();ctx.shadowColor='#22c55e';ctx.shadowBlur=18;ctx.strokeStyle='#4ade80';ctx.lineWidth=7;ctx.beginPath();ctx.arc(p.x,p.y,37,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-s.bt));ctx.stroke();ctx.restore();icon(s.d[0],p.x,p.y-2,43);round(p.x-31,p.y+29,62,18,8,'#166534','#4ade80',1);text('¡LISTO!',p.x,p.y+38,10,'#dcfce7')}
-  else{icon('💨',p.x,p.y,32);text('QUEMADO',p.x,p.y+37,10,'#ff7777')}
+  else if(s.st==='c'){const g=ctx.createRadialGradient(p.x-9,p.y-12,2,p.x,p.y,40);g.addColorStop(0,'#fff6d5');g.addColorStop(.25,'#fbbf24');g.addColorStop(1,'#9a3412');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,29,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f59e0b';ctx.lineWidth=6;ctx.beginPath();ctx.arc(p.x,p.y,37,-Math.PI/2,-Math.PI/2+Math.PI*2*s.p);ctx.stroke();if(!worldReady)icon(s.d[0],p.x,p.y,34);text(Math.ceil((1-s.p)*s.d[2])+'s',p.x,p.y+39,11,'#fff')}
+  else if(s.st==='r'){ctx.save();ctx.shadowColor='#22c55e';ctx.shadowBlur=18;ctx.strokeStyle='#4ade80';ctx.lineWidth=7;ctx.beginPath();ctx.arc(p.x,p.y,37,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-s.bt));ctx.stroke();ctx.restore();if(!worldReady)icon(s.d[0],p.x,p.y-2,43);round(p.x-31,p.y+29,62,18,8,'#166534','#4ade80',1);text('¡LISTO!',p.x,p.y+38,10,'#dcfce7')}
+  else{if(!worldReady)icon('💨',p.x,p.y,32);text('QUEMADO',p.x,p.y+37,10,'#ff7777')}
 }function drawMap(){
   const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#101a32');bg.addColorStop(.55,'#111827');bg.addColorStop(1,'#030712');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
   // Luces ambientales del mapa
@@ -128,7 +128,7 @@ function initKitchen3D(){
  try{worldRenderer=new THREE.WebGLRenderer({canvas:worldCanvas,alpha:true,antialias:true,powerPreference:'high-performance'});worldRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));worldCanvas.style.left=ox+'px';worldCanvas.style.top=oy+'px';worldCanvas.style.width=(W*scale)+'px';worldCanvas.style.height=(H*scale)+'px';worldRenderer.setSize(Math.max(1,Math.round(W*scale)),Math.max(1,Math.round(H*scale)),false);worldRenderer.shadowMap.enabled=true;worldRenderer.shadowMap.type=THREE.PCFSoftShadowMap;worldRenderer.outputEncoding=THREE.sRGBEncoding;worldRenderer.toneMapping=THREE.ACESFilmicToneMapping;worldRenderer.toneMappingExposure=1.12;worldRenderer.setClearColor(0,0);worldScene=new THREE.Scene();worldCamera=new THREE.OrthographicCamera(-6,6,10.666,-10.666,.1,100);worldCamera.position.set(0,0,28);worldCamera.lookAt(0,0,0);worldClock=new THREE.Clock();worldReady=true}catch(e){worldReady=false;worldCanvas.style.display='none'}
 }
 function buildKitchen3D(R){
- if(!worldReady)return;while(worldScene.children.length)worldScene.remove(worldScene.children[0]);const root=new THREE.Group();worldScene.add(root);
+ if(!worldReady)return;while(worldScene.children.length)worldScene.remove(worldScene.children[0]);worldFood=[];worldChef=null;foodSignature='';const root=new THREE.Group();worldScene.add(root);
  const M=(c,r=.7,m=0,e={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,...e});
  const B=(w,h,d,m,x,y,z,cast=true)=>{let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;root.add(o);return o};
  const C=(r,h,m,x,y,z)=>{let o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),m);o.position.set(x,y,z);o.castShadow=true;root.add(o);return o};
@@ -158,10 +158,48 @@ function buildKitchen3D(R){
  const grout=M(0x182332,.9,.05);
  for(let y=-7.55;y>-10.2;y-=.72){B(12.2,.018,.018,grout,0,y,-1.7,false);for(let x=-5.7;x<6;x+=1.2)B(.018,.7,.018,grout,x,y-.34,-1.7,false)}
  [-5.65,5.65].forEach(x=>{B(.34,.48,.12,dark,x,6.85,-2.95);B(.2,.3,.1,warmGlass,x,6.85,-2.86,false);let pl=new THREE.PointLight(0xffc77d,.55,4,2);pl.position.set(x,6.65,-.4);worldScene.add(pl)});
+
+ // Chef 3D completo, con uniforme, gorro, cara y brazos articulados.
+ const chef=new THREE.Group();root.add(chef);chef.position.set(0,2.25,.95);chef.scale.setScalar(.9);worldChef=chef;
+ const skin=M(0xf1bd91,.72),hair=M(0x39251d,.9),coat=M(0xf5f0e7,.5),apron=M(0x9f3426,.48),chefDark=M(0x263244,.6),eye=M(0x25212a,.4),cheek=M(0xe98e83,.7);
+ const sph=(r,mat,x,y,z,sx=1,sy=1,sz=1)=>{let o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;chef.add(o);return o};
+ const box=(w,h,d,mat,x,y,z)=>{let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;chef.add(o);return o};
+ sph(.48,coat,0,.15,0,1.02,1.15,.62);box(.72,.72,.12,apron,0,-.12,.39);box(.58,.12,.13,trim,0,-.48,.46);
+ sph(.39,skin,0,.94,.04,1,.98,.85);sph(.405,hair,0,1.12,-.015,1,.55,.88);
+ sph(.48,coat,0,1.42,.02,1,.32,.88);sph(.34,coat,0,1.62,.02,1.15,.55,.95);box(.56,.08,.42,trim,0,1.4,.02);
+ sph(.055,eye,-.14,.99,.39);sph(.055,eye,.14,.99,.39);sph(.055,cheek,-.27,.83,.31,.8,.55,.45);sph(.055,cheek,.27,.83,.31,.8,.55,.45);
+ let smile=new THREE.Mesh(new THREE.TorusGeometry(.105,.018,8,20,Math.PI),M(0x873f38));smile.position.set(0,.79,.38);smile.rotation.z=Math.PI;chef.add(smile);
+ const arms=[];
+ [-1,1].forEach(side=>{let pivot=new THREE.Group();pivot.position.set(side*.43,.42,.02);chef.add(pivot);let upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,5,10),coat);upper.position.set(side*.12,-.24,.02);upper.rotation.z=side*-.22;upper.castShadow=true;pivot.add(upper);let hand=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),skin);hand.position.set(side*.22,-.52,.04);hand.castShadow=true;pivot.add(hand);arms.push({pivot,side})});
+ chef.userData.arms=arms;
+ // Modelos 3D de comida: cada plato se compone de piezas individuales.
+ const foodMat=(hex,rough=.48)=>M(hex,rough,.04);
+ function makeFood(emoji){
+   const g=new THREE.Group(),plate=new THREE.Mesh(new THREE.CylinderGeometry(.48,.46,.075,36),foodMat(0xf3eee3,.24));plate.position.y=.12;plate.castShadow=true;g.add(plate);
+   const addSphere=(x,y,z,sx,sy,sz,col)=>{let o=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),foodMat(col));o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o};
+   const addCyl=(x,y,z,rt,rb,h,col)=>{let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),foodMat(col));o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+   if(['🍔','🥩','🍳','🍢','🍗','🍤','🧆'].includes(emoji)){
+     if(emoji==='🍔'){addSphere(0,.27,0,.36,.12,.32,0xc88b43);addSphere(0,.38,0,.32,.1,.29,0x6d3823);addSphere(0,.46,0,.35,.055,.31,0xf2bd3c);addSphere(0,.55,0,.36,.12,.32,0xd99c50);for(let i=0;i<5;i++)addSphere(-.22+i*.11,.64,Math.sin(i*2)*.08,.025,.012,.02,0xfff0c2)}
+     else if(emoji==='🍳'){addCyl(0,.25,0,.34,.34,.07,0x343b47);addSphere(0,.33,0,.24,.055,.22,0xffd85a)}
+     else if(emoji==='🍢'||emoji==='🍤'){for(let i=0;i<3;i++){addSphere(-.18+i*.18,.35,0,.12,.12,.14,[0xe99a45,0xf2c078,0xc95b36][i]);let stick=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.7,8),foodMat(0xd7b47a));stick.position.set(-.18+i*.18,.42,-.02);stick.rotation.z=.24;g.add(stick)}}
+     else{addSphere(0,.34,0,.31,.12,.29,emoji==='🍗'?0xb85a2c:emoji==='🥩'?0x9e3f36:0xd9a64a);addSphere(-.08,.44,.02,.2,.06,.17,0xe5b85b)}
+   } else if(emoji==='🍟'){addCyl(0,.24,0,.32,.3,.08,0xd83e36);for(let i=0;i<7;i++){let x=(i%3-.9)*.13,z=(Math.floor(i/3)-.7)*.13;addCyl(x,.48+((i*7)%3)*.035,z,.035,.045,.42,0xf5c24d)}}
+   else if(emoji==='🍕'||emoji==='🥞'||emoji==='🍝'){addCyl(0,.25,0,.36,.36,.055,emoji==='🍕'?0xd99a42:0xe9c68a);if(emoji==='🍕'){for(let i=0;i<5;i++)addSphere(Math.cos(i*1.25)*.2,.31,Math.sin(i*1.25)*.2,.07,.025,.07,0xc94b36)}else if(emoji==='🍝'){for(let i=0;i<5;i++)addSphere(Math.cos(i*1.25)*.12,.37,Math.sin(i*1.25)*.12,.13,.035,.055,0xe6b84e)}}
+   else if(emoji==='🥤'||emoji==='🍷'||emoji==='🍸'||emoji==='🥛'){addCyl(0,.42,0,.2,.26,.55,0x78bde1);addCyl(0,.72,0,.21,.21,.035,0xf4f0e8);addCyl(0,.77,0,.035,.035,.12,0xfff0bd)}
+   else if(emoji==='🧁'){addCyl(0,.34,0,.22,.15,.32,0xd78c59);addSphere(0,.57,0,.22,.2,.22,0xf3a5bd);addSphere(.04,.74,0,.06,.055,.06,0xffdf75)}
+   else {addSphere(0,.34,0,.28,.13,.27,0xd9a64a);addSphere(0,.47,0,.24,.09,.23,0xf4d9a1)}
+   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});return g;
+ }
+ function syncFood3D(){
+   if(!G||scene!=='play')return;let sig=G.slots.map((s,i)=>s.st==='e'?'':s.st+':'+(s.d?s.d[0]:'')+':'+i).join('|');
+   if(sig===foodSignature)return;foodSignature=sig;
+   worldFood.forEach(o=>{if(o)root.remove(o)});worldFood=[];
+   G.slots.forEach((s,i)=>{if(s.st==='e'||!s.d)return;let col=i%2===0?-2.33:2.33,row=Math.floor(i/2),yy=-1.44-row*2.49;let o=makeFood(s.d[0]);o.position.set(col,yy,.65);o.scale.setScalar(s.st==='b'?.9:1);root.add(o);worldFood[i]=o});
+ }
  worldScene.add(new THREE.HemisphereLight(0xffe8cb,0x182235,1.55));let key=new THREE.DirectionalLight(0xffe1b5,2);key.position.set(-5,8,12);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;worldScene.add(key);worldAccentLight=new THREE.PointLight(new THREE.Color(R.accent),1.2,14,2);worldAccentLight.position.set(0,1.4,4);worldScene.add(worldAccentLight);
  const n=80,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*11;p[i*3+1]=(Math.random()-.5)*18;p[i*3+2]=1.4+Math.random()*2}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));root.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffe2b2,size:.045,transparent:true,opacity:.45,depthWrite:false})));
 }
-function renderKitchen3D(){if(!worldReady)return;worldCanvas.style.display=scene==='play'?'block':'none';if(scene==='play'&&!modal){if(worldAccentLight)worldAccentLight.intensity=1.05+Math.sin(worldClock.getElapsedTime()*1.8)*.16;worldRenderer.render(worldScene,worldCamera)}}
+function renderKitchen3D(){if(!worldReady)return;worldCanvas.style.display=scene==='play'?'block':'none';if(scene==='play'&&!modal){if(worldAccentLight)worldAccentLight.intensity=1.05+Math.sin(worldClock.getElapsedTime()*1.8)*.16;if(worldChef){let t=worldClock.getElapsedTime();worldChef.position.y=2.25+Math.sin(t*2.1)*.045;worldChef.userData.arms.forEach(a=>{a.pivot.rotation.z=a.side*(Math.sin(t*2.7)*.12+.05)})}syncFood3D();worldFood.forEach((o,i)=>{if(o){let s=G&&G.slots[i];if(s&&s.st==='c')o.rotation.y+=.012;if(s&&s.st==='r')o.position.y+=Math.sin(worldClock.getElapsedTime()*5+i)*.0015}});worldRenderer.render(worldScene,worldCamera)}}
 
 function draw(){renderKitchen3D();ctx.setTransform(1,0,0,1,0,0);if(worldReady&&scene==='play'){ctx.clearRect(0,0,canvas.width,canvas.height)}else{ctx.fillStyle='#080d19';ctx.fillRect(0,0,canvas.width,canvas.height)}ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();if(scene==='map')drawMap();else{drawPlay();drawHUD();if(G.end)drawEnd()}drawModal();drawVignette();fx.forEach(p=>{ctx.save();ctx.globalAlpha=1-p.l/p.m;ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,2.5+(1-p.l/p.m)*3,0,Math.PI*2);ctx.fill();ctx.restore()});ctx.globalAlpha=1;texts.forEach(p=>{ctx.globalAlpha=1-p.l; text(p.s,p.x,p.y,15,p.c)});ctx.globalAlpha=1;ctx.restore()}
 function point(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/scale,y:(e.clientY-r.top-oy)/scale}}
