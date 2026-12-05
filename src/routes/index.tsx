@@ -31,8 +31,8 @@ function Advent() {
   const [noteOpen, setNoteOpen] = useState(false);
   const closeRiver = useCallback(() => setRiver(false), []);
   const isAvailable = (i: number) => {
-    // Apertura manual: el día 7 queda disponible aunque aún no haya llegado su fecha.
-    if (i === 6) return true;
+    // Apertura manual: el día 6 queda disponible aunque aún no haya llegado su fecha.
+    if (i === 5) return true;
     if (i < 5) return true;
     const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
     const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
@@ -52,12 +52,12 @@ function Advent() {
 
         <div className="mt-10 grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-7">
           {days.map((d, i) => {
-            const available = i === 6 ? true : isAvailable(i);
+            const available = isAvailable(i);
             return (
-              <button key={i} onClick={() => { if (i === 6 || available) open(i); }} aria-disabled={!(i === 6 || available)}
+              <button key={i} onClick={() => { if (available) open(i); }} aria-disabled={!available}
                 className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border border-border font-serif text-3xl shadow-sm transition ${i === 20 ? "bg-accent" : "bg-card"} ${available ? "cursor-pointer hover:-translate-y-1 hover:bg-secondary" : "cursor-not-allowed opacity-45"}`}>
                 {i + 1}
-                <span className="text-base">{(i === 6 || available) ? dayIcons[d.type] : "🔒"}</span>
+                <span className="text-base">{available ? dayIcons[d.type] : "🔒"}</span>
               </button>
             );
           })}
