@@ -16,10 +16,11 @@ describe("día 13", () => {
   });
 });
 
-describe("intercambio de los días 5 y 7", () => {
-  it("pone la sorpresa elegible en el día 5 y la cocina en el día 7", () => {
+describe("intercambio de los días 7 y 15", () => {
+  it("pone el álbum de cromos en el día 7 y la cocina en el día 15", () => {
+    expect(days[6]?.type).toBe("stickeralbum");
+    expect(days[14]?.type).toBe("cooking");
     expect(days[4]?.type).toBe("surprisechoice");
-    expect(days[6]?.type).toBe("cooking");
     expect(days[5]?.type).toBe("photodates");
   });
 });
