@@ -71,4 +71,5 @@ export const days: Day[] = [
   { type: "safe", title: "Caja fuerte secreta 🔐", code: "1303", message: "Si hoy no tienes un buen dia, quiero que recuerdes que no tienes que poder con todo siempre. Puedes estar cansada, triste o de mal humor, que no pasa absolutamente nada. Si quieres hablar, te escucho; si necesitas distraerte, intentaré hacerte reír; y si necesitas un abrazo, te lo doy. No tengo una solución mágica para todo, pero sí muchas ganas de estar a tu lado." },
   { type: "cipher", title: "Archivo 020: La última transmisión 🔐" },
   { type: "letter", title: "Feliz cumpleaños, Lucía" },
+  { type: "wordsearch", title: "Sopa de letras 🩵" },
 ];
