@@ -39,6 +39,9 @@ function Advent() {
     return year > 2026 || (year === 2026 && month === 12 && day >= i + 1);
   };
   const open = (i: number) => setSelected(i);
+  const calendarItems = days.map((day, index) => ({ day, index, label: index === 21 ? "7.1" : String(index + 1) }))
+    .flatMap(item => item.index === 6 ? [item, { day: days[21], index: 21, label: "7.1" }] : item.index === 21 ? [] : [item]);
+  const selectedLabel = selected === 21 ? "7.1" : String((selected ?? 0) + 1);
 
   return (
     <main className="relative min-h-screen bg-background px-5 py-14 text-foreground">
@@ -50,12 +53,12 @@ function Advent() {
         <p className="mt-4 text-muted-foreground">Para Lucía. Cada día se abre una casilla nueva 🩵</p>
 
         <div className="mt-10 grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-7">
-          {days.map((d, i) => {
-            const available = isAvailable(i);
+          {calendarItems.map(({ day: d, index: i, label }) => {
+            const available = isAvailable(i === 21 ? 6 : i);
             return (
-              <button key={i} onClick={() => { if (available) open(i); }} aria-disabled={!available}
+              <button key={label} onClick={() => { if (available) open(i); }} aria-disabled={!available}
                 className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border border-border font-serif text-3xl shadow-sm transition ${i === 20 ? "bg-accent" : "bg-card"} ${available ? "cursor-pointer hover:-translate-y-1 hover:bg-secondary" : "cursor-not-allowed opacity-45"}`}>
-                {i + 1}
+                {label}
                 <span className="text-base">{available ? dayIcons[d.type] : "🔒"}</span>
               </button>
             );
@@ -84,9 +87,9 @@ function Advent() {
       )}
 
       {selected !== null && days[selected]?.type === "cooking" && (
-        <section role="dialog" aria-modal="true" aria-label={`Día ${selected + 1}: L&G Cooking Tour`} className="fixed inset-0 z-50 flex flex-col bg-background">
+        <section role="dialog" aria-modal="true" aria-label={`Día ${selectedLabel}: L&G Cooking Tour`} className="fixed inset-0 z-50 flex flex-col bg-background">
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2">
-            <p className="text-sm font-medium">Día {selected + 1} · 👨‍🍳 L&G Cooking Tour</p>
+            <p className="text-sm font-medium">Día {selectedLabel} · 👨‍🍳 L&G Cooking Tour</p>
             <Button variant="outline" size="icon" aria-label="Cerrar juego" title="Cerrar juego" onClick={() => setSelected(null)}><X /></Button>
           </header>
           <iframe src="/cocina-loca-deluxe.html" title="L&G Cooking Tour" allow="autoplay; fullscreen; gamepad" allowFullScreen className="min-h-0 w-full flex-1 border-0" />
@@ -96,7 +99,7 @@ function Advent() {
       {selected !== null && days[selected]?.type !== "racing" && days[selected]?.type !== "pou" && (
         <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-foreground/40 p-4" onClick={() => setSelected(null)}>
           <div className={`my-6 w-full ${(selected === 2 || selected === 16) ? "max-w-6xl p-2 sm:p-5" : "max-w-md p-6 md:p-8"} rounded-3xl bg-card shadow-xl`} onClick={(e) => e.stopPropagation()}>
-            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Día {selected + 1}</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Día {selectedLabel}</p>
             <div className="mt-3">
               {days[selected] && <DayContent key={selected} day={days[selected]} onLastSurprise={() => { setSelected(null); setRiver(true); }} />}
             </div>
