@@ -1,3 +1,4 @@
+import { MomentsBlocks } from "@/components/MomentsBlocks";
 // @ts-nocheck -- juegos portados de la web original
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Day } from "@/lib/days";
@@ -45,6 +46,7 @@ function render(day: Day, onLastSurprise: () => void) {
     case "cupido": return <CupidMission />;
     case "datesim": return <DateSimulator />;
     case "surprisemachine": return <SurpriseMachine />;
+    case "blocks": return <MomentsBlocks />;
     case "bossbattle": return <ChaosBoss />;
     case "stickeralbum": return <StickerAlbum />;
     case "memorymuseum": return <MemoryMuseum />;
@@ -1035,7 +1037,7 @@ function ChaosBoss() {
     {q:"El caos pregunta: «¿Qué cenamos?»",opts:["No sé 😂","Lo que tú quieras 😈","Las tres opciones a la vez"],correct:2},
     {q:"Última prueba: elige tu poder especial.",opts:["Hacer reír 🤭","Dar abrazos 🩵","Todo lo anterior ✨"],correct:2},
   ];
-  const t=tasks[round];
+  const t=tasks[round]!;
   return <MiniShell emoji="👾" subtitle="JEFE FINAL 015 · Derrota al monstruo del aburrimiento">
     {!won?<><div className="mb-4 flex justify-center gap-2">{[0,1,2].map(i=><span key={i} className={`text-2xl ${i<hearts?"opacity-100":"opacity-25"}`}>💗</span>)}</div><p className="text-center font-semibold">{t.q}</p><div className="mt-4 grid gap-3">{t.opts.map((o,i)=><button key={o} className={option} onClick={()=>{if(i===t.correct){const h=hearts+1;setHearts(h);if(round===2)setWon(true);else setRound(round+1)}else setHearts(h=>Math.max(0,h-1))}}>{o}</button>)}</div><p className="mt-3 text-center text-xs text-slate-500">Fase {round+1}/3 · Si fallas, vuelve a intentarlo.</p></>:<><div className="text-center text-5xl">🏆</div><Reward text="¡HAS GANADO! Rango desbloqueado: Experta oficial en aguantarme. Premio: elegir nuestro próximo plan juntos. Y sí, también te quiero muchísimo. 🩵"/><button className={btn+" mt-4 w-full"} onClick={()=>{setRound(0);setHearts(0);setWon(false)}}>Revancha</button></>}
   </MiniShell>;

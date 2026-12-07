@@ -64,7 +64,6 @@ export function MomentsBlocks() {
 
   return (
     <div className="text-center">
-      <h3 className="font-serif text-2xl">Los bloques de nuestros momentos 🧱</h3>
       <p className="mt-1 text-sm text-muted-foreground">Cada línea revela un poco más la foto · {Math.min(lines, GOAL)}/{GOAL} líneas</p>
       <div className="relative mx-auto mt-4 aspect-[1/2] w-full max-w-[240px] overflow-hidden rounded-xl border border-border">
         <canvas ref={canvas} width={240} height={480} className="absolute inset-0 h-full w-full" style={{ opacity: 0.25 + clarity * 0.75 }} />
