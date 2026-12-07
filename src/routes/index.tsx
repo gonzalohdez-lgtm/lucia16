@@ -40,7 +40,7 @@ function Advent() {
   };
   const open = (i: number) => setSelected(i);
   const calendarItems = days.map((day, index) => ({ day, index, label: index === 21 ? "7.1" : String(index + 1) }))
-    .flatMap(item => item.index === 6 ? [item, { day: days[21], index: 21, label: "7.1" }] : item.index === 21 ? [] : [item]);
+    .flatMap(item => item.index === 6 ? [item, { day: days[21]!, index: 21, label: "7.1" }] : item.index === 21 ? [] : [item]);
   const selectedLabel = selected === 21 ? "7.1" : String((selected ?? 0) + 1);
 
   return (
