@@ -32,8 +32,8 @@ function Advent() {
   const [noteOpen, setNoteOpen] = useState(false);
   const closeRiver = useCallback(() => setRiver(false), []);
   const isAvailable = (i: number) => {
-    // Apertura manual: los días 1-7, el 9 y el 15 quedan disponibles aunque aún no haya llegado su fecha.
-    if (i <= 6 || i === 8 || i === 14) return true;
+    // Apertura manual: los días 1-7 y el 9 quedan disponibles aunque aún no haya llegado su fecha.
+    if (i <= 6 || i === 8) return true;
     const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
     const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
     const year = Number(date["year"]), month = Number(date["month"]), day = Number(date["day"]);
