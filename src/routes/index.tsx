@@ -31,8 +31,8 @@ function Advent() {
   const [noteOpen, setNoteOpen] = useState(false);
   const closeRiver = useCallback(() => setRiver(false), []);
   const isAvailable = (i: number) => {
-    // Apertura manual: los días 1-7 y el 9 quedan disponibles aunque aún no haya llegado su fecha.
-    if (i <= 6 || i === 8) return true;
+    // Apertura manual: los días 1-7, el 9 y el 15 quedan disponibles aunque aún no haya llegado su fecha.
+    if (i <= 6 || i === 8 || i === 14) return true;
     const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
     const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
     const year = Number(date["year"]), month = Number(date["month"]), day = Number(date["day"]);
@@ -93,11 +93,17 @@ function Advent() {
             <p className="text-sm font-medium">Día {selectedLabel} · 👨‍🍳 L&G Cooking Tour</p>
             <Button variant="outline" size="icon" aria-label="Cerrar juego" title="Cerrar juego" onClick={() => setSelected(null)}><X /></Button>
           </header>
-          <iframe src="/cocina-loca-deluxe.html" title="L&G Cooking Tour" allow="autoplay; fullscreen; gamepad" allowFullScreen className="min-h-0 w-full flex-1 border-0" />
+          <div className="flex flex-1 flex-col items-center justify-center gap-5 overflow-y-auto p-6 text-center">
+            <div className="text-7xl" aria-hidden="true">👩‍🍳</div>
+            <h2 className="font-serif text-3xl">Cooking Luci 🍳</h2>
+            <p className="max-w-sm text-muted-foreground">Hoy la chef eres tú, mi amor. Tu propio restaurante en 3D te espera: cocina, sirve a los clientes y demuestra quién manda en la cocina 🩵</p>
+            <a href="https://www.playdrop.ai/@amber-tiger-1120/chef-ciudad-3d?from=5HiKhFJhNsAH" target="_blank" rel="noopener noreferrer" className="pill-button bg-primary px-6 py-3 text-lg text-primary-foreground">¡Jugar a Cooking Luci! 🍽️</a>
+            <p className="text-xs text-muted-foreground">Se abre en una pestaña nueva. Cuando termines, vuelve aquí.</p>
+          </div>
         </section>
       )}
 
-      {selected !== null && days[selected]?.type !== "racing" && days[selected]?.type !== "pou" && (
+      {selected !== null && days[selected]?.type !== "racing" && days[selected]?.type !== "pou" && days[selected]?.type !== "cooking" && (
         <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-foreground/40 p-4" onClick={() => setSelected(null)}>
           <div className={`my-6 w-full ${(selected === 2 || selected === 16) ? "max-w-6xl p-2 sm:p-5" : "max-w-md p-6 md:p-8"} rounded-3xl bg-card shadow-xl`} onClick={(e) => e.stopPropagation()}>
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Día {selectedLabel}</p>
