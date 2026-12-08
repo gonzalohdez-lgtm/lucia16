@@ -5,6 +5,7 @@ import { DayContent } from "@/components/DayContent";
 import { RiverScene } from "@/components/RiverScene";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
+import { ProfileGate } from "@/components/ProfileGate";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: Advent,
+  component: () => <ProfileGate><Advent /></ProfileGate>,
 });
 
 function Advent() {

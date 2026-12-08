@@ -22,9 +22,10 @@ export type Database = {
           guest_token_hash: string | null
           host_character: string
           host_token_hash: string
-          state: Json
+          state: NonNullable<Json>
           version: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -32,7 +33,7 @@ export type Database = {
           guest_token_hash?: string | null
           host_character: string
           host_token_hash: string
-          state: Json
+          state: NonNullable<Json>
           version?: number
         }
         Update: {
@@ -42,8 +43,30 @@ export type Database = {
           guest_token_hash?: string | null
           host_character?: string
           host_token_hash?: string
-          state?: Json
+          state?: NonNullable<Json>
           version?: number
+        }
+        Relationships: []
+      }
+      game_progress: {
+        Row: {
+          data: NonNullable<Json>
+          pin_hash: string | null
+          profile: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data?: NonNullable<Json>
+          pin_hash?: string | null
+          profile: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          pin_hash?: string | null
+          profile?: string
+          updated_at?: string
         }
         Relationships: []
       }
