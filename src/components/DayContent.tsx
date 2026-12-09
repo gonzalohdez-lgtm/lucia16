@@ -1,5 +1,6 @@
 // @ts-nocheck -- legacy day games rely on index access; strict noUncheckedIndexedAccess errors here are known-safe.
 import { MomentsBlocks } from "@/components/MomentsBlocks";
+import { BlockBlastDay92 } from "@/components/BlockBlastDay92";
 // @ts-nocheck -- juegos portados de la web original
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
@@ -50,6 +51,7 @@ function render(day: Day, onLastSurprise: () => void) {
     case "datesim": return <DateSimulator />;
     case "surprisemachine": return <SurpriseMachine />;
     case "blocks": return <MomentsBlocks />;
+    case "blockblast": return <BlockBlastDay92 />;
     case "bossbattle": return <ChaosBoss />;
     case "stickeralbum": return <StickerAlbum />;
     case "memorymuseum": return <MemoryMuseum />;
