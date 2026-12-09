@@ -42,10 +42,10 @@ function Advent() {
     return year > 2026 || (year === 2026 && month === 12 && day >= i + 1);
   };
   const open = (i: number) => setSelected(i);
-  const extra: Record<number, { after: number; label: string }> = { 21: { after: 6, label: "7.1" }, 22: { after: 8, label: "9.1" } };
-  const calendarItems = days.map((day, index) => ({ day, index, label: extra[index]?.label ?? String(index + 1) }))
-    .flatMap(item => extra[item.index] ? [] : [item, ...Object.entries(extra).filter(([, e]) => e.after === item.index).map(([k, e]) => ({ day: days[Number(k)]!, index: Number(k), label: e.label }))]);
-  const selectedLabel = selected !== null && extra[selected] ? extra[selected]!.label : String((selected ?? 0) + 1);
+  const calendarItems = days.map((day, index) => ({ day, index, label: index === 21 ? "9.2" : String(index + 1) }))
+    .filter(item => item.index !== 21)
+    .flatMap(item => item.index === 8 ? [item, { day: days[21]!, index: 21, label: "9.2" }] : [item]);
+  const selectedLabel = selected === 21 ? "9.2" : String((selected ?? 0) + 1);
 
   return (
     <main className="relative min-h-screen bg-background px-5 py-14 text-foreground">
@@ -58,7 +58,7 @@ function Advent() {
 
         <div className="mt-10 grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-7">
           {calendarItems.map(({ day: d, index: i, label }) => {
-            const available = isAvailable(extra[i]?.after ?? i);
+            const available = isAvailable(i === 21 ? 8 : i);
             return (
               <button key={label} onClick={() => { if (available) open(i); }} aria-disabled={!available}
                 className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border border-border font-serif text-3xl shadow-sm transition ${i === 20 ? "bg-accent" : "bg-card"} ${available ? "cursor-pointer hover:-translate-y-1 hover:bg-secondary" : "cursor-not-allowed opacity-45"}`}>
