@@ -12,7 +12,7 @@ const COLORS = ["#55d7f2", "#ff789c", "#b18cff", "#ffd166", "#70e1a1", "#ff9cce"
 type Piece = { s: number[][]; x: number; y: number; c: number };
 const pieceSchema = z.object({
   s: z.array(z.array(z.number().int().min(0).max(1)).min(1).max(4)).min(1).max(4),
-  x: z.number().int().min(0).max(9), y: z.number().int().min(0).max(19),
+  x: z.number().int().min(-3).max(9), y: z.number().int().min(0).max(19),
   c: z.number().int().min(1).max(7),
 });
 const blocksSchema = z.object({
@@ -38,6 +38,7 @@ export function MomentsBlocks() {
   const { board, piece, next, lines, state } = saved;
   const [paused, setPaused] = useState(false);
   const [clearing, setClearing] = useState(false);
+  const [photoReady, setPhotoReady] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const photoRef = useRef<HTMLImageElement | null>(null);
   const clarity = state === "won" ? 1 : Math.min(lines / GOAL, 1);
@@ -48,7 +49,7 @@ export function MomentsBlocks() {
   useEffect(() => {
     const img = new Image();
     img.src = photo.url;
-    img.onload = () => { photoRef.current = img; };
+    img.onload = () => { photoRef.current = img; setPhotoReady(true); };
   }, []);
 
   const draw = useCallback(() => {
@@ -112,7 +113,7 @@ export function MomentsBlocks() {
     if (state === "won") {
       ctx.fillStyle = "rgba(8,18,35,.18)"; ctx.fillRect(0, 0, width, height);
     }
-  }, [board, piece, done, state, clarity]);
+  }, [board, piece, done, state, clarity, photoReady]);
 
   useEffect(() => { draw(); }, [draw]);
 
