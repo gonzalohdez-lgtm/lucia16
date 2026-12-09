@@ -1,4 +1,7 @@
 import { useMemo, useState } from "react";
+import { z } from "zod";
+import { useSavedGame } from "@/lib/game-storage";
+const puzzleSchema = z.object({ order: z.array(z.number().int().min(0).max(24)).length(25).refine(a => new Set(a).size === 25), moves: z.number().int().min(0) });
 
 const COLS = 5;
 const ROWS = 5;
@@ -16,21 +19,21 @@ function shuffled(): number[] {
 }
 
 export function JigsawPuzzle({ image, reward }: { image: string; reward: string }) {
-  const [order, setOrder] = useState<number[]>(shuffled);
+  const [saved, setSaved] = useSavedGame("lg-game-jigsaw", puzzleSchema, () => ({ order: shuffled(), moves: 0 }));
+  const { order, moves } = saved;
   const [picked, setPicked] = useState<number | null>(null);
-  const [moves, setMoves] = useState(0);
+
   const solved = useMemo(() => order.every((v, i) => v === i), [order]);
 
   const tap = (slot: number) => {
     if (solved) return;
     if (picked === null) { setPicked(slot); return; }
     if (picked === slot) { setPicked(null); return; }
-    setOrder((o) => {
-      const n = [...o];
+    setSaved((o) => {
+      const n = [...o.order];
       [n[picked], n[slot]] = [n[slot]!, n[picked]!];
-      return n;
+      return { order: n, moves: o.moves + 1 };
     });
-    setMoves((m) => m + 1);
     setPicked(null);
   };
 

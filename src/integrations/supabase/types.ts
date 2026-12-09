@@ -48,25 +48,61 @@ export type Database = {
         }
         Relationships: []
       }
+      game_profile_sessions: {
+        Row: {
+          expires_at: string
+          profile: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at?: string
+          profile: string
+          token_hash: string
+        }
+        Update: {
+          expires_at?: string
+          profile?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_profile_sessions_profile_fkey"
+            columns: ["profile"]
+            isOneToOne: false
+            referencedRelation: "game_progress"
+            referencedColumns: ["profile"]
+          },
+        ]
+      }
       game_progress: {
         Row: {
           data: NonNullable<Json>
+          failed_attempts: number
+          locked_until: string | null
           pin_hash: string | null
           profile: string
           updated_at: string
+          version: number
         }
         ComputedFields: never
         Insert: {
           data?: NonNullable<Json>
+          failed_attempts?: number
+          locked_until?: string | null
           pin_hash?: string | null
           profile: string
           updated_at?: string
+          version?: number
         }
         Update: {
           data?: NonNullable<Json>
+          failed_attempts?: number
+          locked_until?: string | null
           pin_hash?: string | null
           profile?: string
           updated_at?: string
+          version?: number
         }
         Relationships: []
       }
@@ -75,7 +111,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      reserve_profile_attempt: { Args: { p_profile: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

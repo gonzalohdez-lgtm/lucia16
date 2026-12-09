@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { z } from "zod";
+import { useSavedGame } from "@/lib/game-storage";
 
 export function FortuneCookie({ message }: { message: string }) {
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useSavedGame("lg-game-fortune", z.boolean(), () => false);
 
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-3 text-center">

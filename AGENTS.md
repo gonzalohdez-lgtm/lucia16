@@ -13,3 +13,6 @@
 - Keep day 13 combat rules in a browser-safe pure module, shared by solo play and server-authoritative multiplayer, so health and round rules cannot diverge.
 - Store multiplayer rooms in Cloud with no direct browser grants; scoped hashed player capabilities, expiry and optimistic version checks protect reads, joins and attacks without requiring accounts.
 - src/components/DayContent.tsx is @ts-nocheck: its legacy games use unchecked index access; put new day games in their own typed component files.
+
+- ProfileGate restores an allowlisted local game snapshot before mounting calendar games; hashed scoped sessions protect Cloud progress, and version-checked patches preserve other games across devices.
+- New game state uses validated local persistence so the common profile synchronizer can save it without rewriting legacy games.

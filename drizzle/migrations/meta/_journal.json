@@ -15,6 +15,13 @@
       "when": 1796763631305,
       "tag": "0001_create_game_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796857126972,
+      "tag": "0002_secure_profile_progress_sessions",
+      "breakpoints": true
     }
   ]
 }

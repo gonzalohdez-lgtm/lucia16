@@ -1,7 +1,7 @@
-/** Claves del navegador que NO son progreso de juego (sesión, perfil elegido). */
 export const PROFILE_KEY = "lg-profile";
+// Explicitly exclude credentials, password gates, and unrelated browser storage.
 export function isProgressKey(key: string) {
-  return !key.startsWith("sb-") && key !== PROFILE_KEY && !key.startsWith("lovable");
+  return /^(lucia-(sticker|archivo|day|roulette|seek|busca|claw|couple|questions|photodates|jigsaw|moments)|lg-game-|soleao-v3$|mochi-romantico-v2$|cl_deluxe_)/.test(key);
 }
 export function snapshotProgress(storage: Storage) {
   const out: Record<string, string> = {};
@@ -13,4 +13,19 @@ export function snapshotProgress(storage: Storage) {
 }
 export function clearProgress(storage: Storage) {
   Object.keys(snapshotProgress(storage)).forEach(k => storage.removeItem(k));
+}
+export function progressChanges(before: Record<string, string>, after: Record<string, string>) {
+  const patch: Record<string, string | null> = {};
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (isProgressKey(key) && before[key] !== after[key]) patch[key] = after[key] ?? null;
+  }
+  return patch;
+}
+export function mergeProgress(before: Record<string, string>, patch: Record<string, string | null>) {
+  const result = { ...before };
+  for (const [key, value] of Object.entries(patch)) {
+    if (!isProgressKey(key)) continue;
+    if (value === null) delete result[key]; else result[key] = value;
+  }
+  return result;
 }

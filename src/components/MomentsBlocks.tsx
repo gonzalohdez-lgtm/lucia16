@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { z } from "zod";
+import { useSavedGame } from "@/lib/game-storage";
 import photo from "@/assets/tetris-foto.jpeg.asset.json";
 
 const W = 10, H = 20, GOAL = 10;
@@ -7,16 +9,19 @@ const SHAPES = [
 ];
 const COLORS = ["#7dd3fc", "#fda4af", "#c4b5fd", "#fcd34d", "#86efac", "#f9a8d4", "#93c5fd"];
 type Piece = { s: number[][]; x: number; y: number; c: number };
+const blocksSchema = z.object({ board: z.array(z.array(z.number().int().min(0).max(7)).length(W)).length(H), piece: z.object({ s: z.array(z.array(z.number().int().min(0).max(1)).min(1).max(4)).min(1).max(4), x: z.number().int().min(0).max(9), y: z.number().int().min(0).max(19), c: z.number().int().min(1).max(7) }), lines: z.number().int().min(0), state: z.enum(["play", "over", "won"]) });
 const empty = () => Array.from({ length: H }, () => Array<number>(W).fill(0));
 const rnd = (): Piece => { const c = Math.floor(Math.random() * 7); const s = SHAPES[c]!; return { s, x: Math.floor((W - s[0]!.length) / 2), y: 0, c: c + 1 }; };
 const rotate = (s: number[][]) => s[0]!.map((_, i) => s.map(r => r[i]!).reverse());
 const fits = (b: number[][], p: Piece) => p.s.every((r, y) => r.every((v, x) => !v || (p.x + x >= 0 && p.x + x < W && p.y + y < H && (p.y + y < 0 || !b[p.y + y]![p.x + x]))));
 
 export function MomentsBlocks() {
-  const [board, setBoard] = useState(empty);
-  const [piece, setPiece] = useState<Piece>(rnd);
-  const [lines, setLines] = useState(0);
-  const [state, setState] = useState<"play" | "over" | "won">("play");
+  const [saved, setSaved] = useSavedGame("lg-game-tetris", blocksSchema, () => ({ board: empty(), piece: rnd(), lines: 0, state: "play" as const }));
+  const { board, piece, lines, state } = saved;
+  const setBoard = (board: number[][]) => setSaved(s => ({ ...s, board }));
+  const setPiece = (piece: Piece) => setSaved(s => ({ ...s, piece }));
+  const setLines = (lines: number) => setSaved(s => ({ ...s, lines }));
+  const setState = (state: "play" | "over" | "won") => setSaved(s => ({ ...s, state }));
   const canvas = useRef<HTMLCanvasElement>(null);
   const img = useRef<HTMLImageElement | null>(null);
   const done = state !== "play";

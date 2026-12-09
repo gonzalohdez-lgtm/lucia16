@@ -2,6 +2,8 @@
 import { MomentsBlocks } from "@/components/MomentsBlocks";
 // @ts-nocheck -- juegos portados de la web original
 import { useEffect, useMemo, useRef, useState } from "react";
+import { z } from "zod";
+import { useSavedGame } from "@/lib/game-storage";
 import type { Day } from "@/lib/days";
 import { JigsawPuzzle } from "@/components/JigsawPuzzle";
 import { SeekLuciaDay3 } from "@/components/SeekLuciaDay3";
@@ -419,8 +421,8 @@ function Letter21({ onLastSurprise }: { onLastSurprise: () => void }) {
 }
 
 function Quiz({ day }: { day: Extract<Day, { type: "quiz" }> }) {
-  const [i, setI] = useState(0);
-  const [score, setScore] = useState(0);
+  const [i, setI] = useSavedGame("lg-game-quiz-index", z.number().int().min(0).max(day.questions.length), () => 0);
+  const [score, setScore] = useSavedGame("lg-game-quiz-score", z.number().int().min(0).max(day.questions.length), () => 0);
   const [picked, setPicked] = useState<number | null>(null);
   if (i >= day.questions.length)
     return (
@@ -447,7 +449,7 @@ function Quiz({ day }: { day: Extract<Day, { type: "quiz" }> }) {
 
 function Scratch({ prize }: { prize: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useSavedGame("lg-game-scratch", z.boolean(), () => false);
   useEffect(() => {
     const c = ref.current!;
     const ctx = c.getContext("2d")!;
@@ -481,10 +483,10 @@ function Scratch({ prize }: { prize: string }) {
 function shuffle<T>(a: T[]) { const t = [...a]; for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; }
 
 function Memory({ emojis, reward }: { emojis: string[]; reward: string }) {
-  const cards = useMemo(() => shuffle([...emojis, ...emojis]), [emojis]);
+  const [cards] = useSavedGame("lg-game-memory-cards", z.array(z.string()).length(emojis.length * 2), () => shuffle([...emojis, ...emojis]));
   const [open, setOpen] = useState<number[]>([]);
-  const [found, setFound] = useState<string[]>([]);
-  const [tries, setTries] = useState(0);
+  const [found, setFound] = useSavedGame("lg-game-memory-found", z.array(z.string()), () => []);
+  const [tries, setTries] = useSavedGame("lg-game-memory-tries", z.number().int().min(0), () => 0);
   const flip = (i: number) => {
     if (open.length === 2 || open.includes(i) || found.includes(cards[i])) return;
     const n = [...open, i]; setOpen(n);
@@ -509,17 +511,17 @@ function Memory({ emojis, reward }: { emojis: string[]; reward: string }) {
 
 
 function PhotoMemory({ reward }: { reward: string }) {
-  const images = useMemo(() => shuffle([
+  const [images] = useSavedGame("lg-game-photomemory-cards", z.array(z.object({ id: z.string(), src: z.string() })).length(12), () => shuffle([
     { id: "p01", src: photos.p01 }, { id: "p02", src: photos.p02 },
     { id: "p03", src: photos.p03 }, { id: "p04", src: photos.p04 },
     { id: "p05", src: photos.p05 }, { id: "p06", src: photos.p06 },
     { id: "p01", src: photos.p01 }, { id: "p02", src: photos.p02 },
     { id: "p03", src: photos.p03 }, { id: "p04", src: photos.p04 },
     { id: "p05", src: photos.p05 }, { id: "p06", src: photos.p06 },
-  ]), []);
+  ]));
   const [open, setOpen] = useState<number[]>([]);
-  const [found, setFound] = useState<string[]>([]);
-  const [tries, setTries] = useState(0);
+  const [found, setFound] = useSavedGame("lg-game-photomemory-found", z.array(z.string()), () => []);
+  const [tries, setTries] = useSavedGame("lg-game-photomemory-tries", z.number().int().min(0), () => 0);
   const [locked, setLocked] = useState(false);
   const flip = (i: number) => {
     if (locked || open.includes(i) || found.includes(images[i].id)) return;
@@ -557,7 +559,7 @@ function PhotoMemory({ reward }: { reward: string }) {
 }
 
 function Gift({ inside }: { inside: string }) {
-  const [n, setN] = useState(0);
+  const [n, setN] = useSavedGame("lg-game-gift", z.number().int().min(0).max(3), () => 0);
   return (
     <div className="text-center">
       {n >= 3 ? (
@@ -574,7 +576,7 @@ function Gift({ inside }: { inside: string }) {
 
 function Riddle({ day }: { day: Extract<Day, { type: "riddle" }> }) {
   const [v, setV] = useState("");
-  const [state, setState] = useState<"none" | "ok" | "bad">("none");
+  const [state, setState] = useSavedGame("lg-game-riddle", z.enum(["none", "ok", "bad"]), () => "none");
   const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^(el|la)\s+/, "").trim();
   return (
     <form onSubmit={(e) => { e.preventDefault(); setState(norm(v) === norm(day.answer) ? "ok" : "bad"); }}>
@@ -592,7 +594,7 @@ function Riddle({ day }: { day: Extract<Day, { type: "riddle" }> }) {
 }
 
 function Reasons({ reasons }: { reasons: string[] }) {
-  const [seen, setSeen] = useState<number[]>([]);
+  const [seen, setSeen] = useSavedGame("lg-game-reasons", z.array(z.number().int().min(0).max(reasons.length - 1)), () => []);
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {reasons.map((r, i) => (
@@ -605,7 +607,7 @@ function Reasons({ reasons }: { reasons: string[] }) {
 }
 
 function Coupon({ coupon, detail }: { coupon: string; detail: string }) {
-  const [used, setUsed] = useState(false);
+  const [used, setUsed] = useSavedGame("lg-game-coupon", z.boolean(), () => false);
   return (
     <div className="rounded-2xl border-2 border-dashed border-primary bg-secondary p-6 text-center">
       <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Cupón</p>
@@ -618,9 +620,9 @@ function Coupon({ coupon, detail }: { coupon: string; detail: string }) {
 
 
 function LuciaJourney() {
-  const [step, setStep] = useState(0);
-  const [lost, setLost] = useState(false);
-  const [won, setWon] = useState(false);
+  const [step, setStep] = useSavedGame("lg-game-journey-step", z.number().int().min(0).max(5), () => 0);
+  const [lost, setLost] = useSavedGame("lg-game-journey-lost", z.boolean(), () => false);
+  const [won, setWon] = useSavedGame("lg-game-journey-won", z.boolean(), () => false);
 
   const stages = [
     { prompt: "¿Qué camino eliges?", options: ["Conocer a Gonzalo", "No conocer a Gonzalo"], correct: 0, loseText: "Has perdido" },
@@ -738,10 +740,10 @@ function makeWordGrid() {
 }
 
 function WordSearch() {
-  const grid = useMemo(() => makeWordGrid(), []);
+  const [grid] = useSavedGame("lg-game-wordsearch-grid", z.array(z.array(z.string().length(1)).length(15)).length(15), makeWordGrid);
   const [start, setStart] = useState<[number,number] | null>(null);
   const [end, setEnd] = useState<[number,number] | null>(null);
-  const [found, setFound] = useState<string[]>([]);
+  const [found, setFound] = useSavedGame("lg-game-wordsearch-found", z.array(z.string()), () => []);
   const [trail, setTrail] = useState<{cells:[number,number][]; ok:boolean} | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const getCell = (target: EventTarget | null): [number,number] | null => {

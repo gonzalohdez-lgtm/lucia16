@@ -1,4 +1,7 @@
 import { useMemo, useState } from "react";
+import { z } from "zod";
+import { useSavedGame } from "@/lib/game-storage";
+const resultsSchema = z.record(z.string(), z.enum(["correct", "wrong"]));
 import { photos } from "@/lib/media";
 
 export const pairs = [
@@ -12,7 +15,7 @@ export function PhotoDates() {
   const dates = useMemo(() => [...pairs].sort(() => Math.random() - 0.5), []);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [results, setResults] = useState<Record<string, "correct" | "wrong">>({});
+  const [results, setResults] = useSavedGame<Record<string, "correct" | "wrong">>("lg-game-photodates", resultsSchema, () => ({}));
   const [wrongDate, setWrongDate] = useState<string | null>(null);
   const won = pairs.every((p) => results[p.id] === "correct");
 

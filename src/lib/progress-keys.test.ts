@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { isProgressKey, PROFILE_KEY } from "./progress-keys";
-describe("claves de progreso", () => {
-  it("guarda el progreso de los juegos", () => { expect(isProgressKey("mochi-romantico-v2")).toBe(true); });
-  it("no guarda la sesión ni el perfil elegido", () => { expect(isProgressKey("sb-abc-auth-token")).toBe(false); expect(isProgressKey(PROFILE_KEY)).toBe(false); });
+import { isProgressKey, PROFILE_KEY, progressChanges, mergeProgress } from "./progress-keys";
+describe("guardado de perfiles", () => {
+ it("incluye Pou, álbum, máquina, Tetris y fechas", () => {
+  for (const key of ["soleao-v3", "lucia-sticker-album-v1", "lucia-claw-v2", "lg-game-tetris", "lg-game-photodates"]) expect(isProgressKey(key)).toBe(true);
+ });
+ it("excluye sesiones, PIN y accesos secretos", () => {
+  for (const key of [PROFILE_KEY, "sb-abc-auth-token", "password", "lucia16-unlocked", "other"]) expect(isProgressKey(key)).toBe(false);
+ });
+ it("conserva juegos distintos guardados desde otro dispositivo", () => {
+  const before = { "lg-game-tetris": "1" };
+  const patch = progressChanges(before, { "lg-game-tetris": "2" });
+  expect(mergeProgress({ ...before, "soleao-v3": "3" }, patch)).toEqual({ "lg-game-tetris": "2", "soleao-v3": "3" });
+ });
+ it("permite reiniciar un juego sin borrar los demás", () => {
+  expect(mergeProgress({ "soleao-v3": "3", "lg-game-tetris": "2" }, { "lg-game-tetris": null })).toEqual({ "soleao-v3": "3" });
+ });
 });

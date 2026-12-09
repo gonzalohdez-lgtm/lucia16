@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { z } from "zod";
+import { useSavedGame } from "@/lib/game-storage";
 
 export function SecretSafe({ code, message }: { code: string; message: string }) {
   const [input, setInput] = useState("");
-  const [unlocked, setUnlocked] = useState(false);
+  const [unlocked, setUnlocked] = useSavedGame("lg-game-safe", z.boolean(), () => false);
   const [wrong, setWrong] = useState(false);
   const add = (v: string) => { if (v === "C") { setInput(""); setWrong(false); } else if (v === "⌫") { setInput(s => s.slice(0, -1)); setWrong(false); } else if (input.length < 4) { setInput(s => s + v); setWrong(false); } };
   const open = () => { if (input === code) { setUnlocked(true); setWrong(false); } else setWrong(true); };

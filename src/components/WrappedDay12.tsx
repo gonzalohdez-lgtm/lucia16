@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { z } from "zod";
+import { useSavedGame } from "@/lib/game-storage";
 // @ts-nocheck
 import { photos, stickerPhotos } from "@/lib/media";
 
@@ -19,7 +20,7 @@ const slides = [
 ];
 
 export function WrappedDay12() {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useSavedGame("lg-game-wrapped", z.number().int().min(0).max(slides.length - 1), () => 0);
   const slide = slides[index] ?? slides[0]!;
   const next = () => setIndex(v => Math.min(slides.length - 1, v + 1));
   const prev = () => setIndex(v => Math.max(0, v - 1));
