@@ -175,10 +175,15 @@ export function BlockBlastDay92() {
       setDrag(null);
       dragRef.current = null;
     };
+    const stopTouchScroll = (event: TouchEvent) => {
+      if (dragRef.current) event.preventDefault();
+    };
+    window.addEventListener("touchmove", stopTouchScroll, { passive: false });
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", cancel);
     return () => {
+      window.removeEventListener("touchmove", stopTouchScroll);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
@@ -212,14 +217,14 @@ export function BlockBlastDay92() {
     if (v && drag.row + y >= 0 && drag.row + y < SIZE && drag.col + x >= 0 && drag.col + x < SIZE) previewCells.add((drag.row + y) + ":" + (drag.col + x));
   }));
 
-  return <div className="bb-wood mx-auto w-full max-w-[620px] overflow-hidden rounded-[30px] border border-[#75452c] p-4 text-[#f4dca8] shadow-[0_24px_70px_rgba(24,10,3,.48)] sm:p-6">
+  return <div className={`bb-wood mx-auto w-full max-w-[620px] overflow-hidden rounded-[30px] border border-[#75452c] p-4 text-[#f4dca8] shadow-[0_24px_70px_rgba(24,10,3,.48)] sm:p-6 ${drag ? "bb-dragging" : ""}`} style={drag ? { touchAction: "none", overscrollBehavior: "none" } : undefined}>
     <style>{`
       @keyframes bb-pop { 0%{transform:scale(.72);opacity:.55} 65%{transform:scale(1.13);opacity:1} 100%{transform:scale(1);opacity:1} }
       @keyframes bb-clear { 0%{transform:scale(1);filter:brightness(1)} 45%{transform:scale(1.12);filter:brightness(2.1)} 100%{transform:scale(.15);opacity:0;filter:brightness(2.8)} }
       @keyframes bb-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
       .bb-block{animation:bb-pop .18s ease-out both}
       .bb-clearing{animation:bb-clear .4s ease-in both;z-index:2}
-      .bb-piece{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+      .bb-piece{touch-action:none!important;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}\n      .bb-dragging,.bb-dragging *{touch-action:none!important;overscroll-behavior:none!important}\n      .bb-dragging{overflow:hidden}
       .bb-piece:active{cursor:grabbing}
       .bb-wood{background-color:#56321f;background-image:radial-gradient(ellipse at 50% 0%,rgba(190,123,65,.25),transparent 58%),repeating-linear-gradient(3deg,rgba(20,8,2,.10) 0px,rgba(20,8,2,.10) 2px,rgba(255,199,125,.025) 3px,transparent 9px),linear-gradient(135deg,#69412a,#452719 55%,#59331f)}
       .bb-gold{background:linear-gradient(145deg,#f3d994 0%,#d7b66c 42%,#9f783b 100%);box-shadow:inset 1px 1px 2px #fff0b8,inset -2px -2px 3px #755126,0 2px 3px #1e0e0755}
