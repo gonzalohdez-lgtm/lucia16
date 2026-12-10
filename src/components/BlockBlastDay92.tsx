@@ -51,7 +51,15 @@ export function BlockBlastDay92() {
   const [clearing, setClearing] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Drag | null>(null);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      rootRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
   const pendingPointer = useRef<{ x: number; y: number } | null>(null);
   const moveFrame = useRef<number | null>(null);
   const won = game.score >= TARGET;
@@ -133,6 +141,37 @@ export function BlockBlastDay92() {
 
   useEffect(() => {
     if (!drag) return;
+
+    // En iPhone Safari el rebote de la página puede mover el documento incluso
+    // con touch-action:none. Fijamos el body durante todo el arrastre.
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const html = document.documentElement;
+    const previous = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+      touchAction: body.style.touchAction,
+      htmlOverflow: html.style.overflow,
+      htmlOverscroll: html.style.overscrollBehavior,
+    };
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    body.style.touchAction = "none";
+    html.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+
+    const stopPageMovement = (event: TouchEvent | WheelEvent) => event.preventDefault();
+    document.addEventListener("touchmove", stopPageMovement, { passive: false, capture: true });
+    document.addEventListener("wheel", stopPageMovement, { passive: false, capture: true });
+
     // Agrupa los movimientos del dedo: como máximo un render por frame.
     const move = (event: PointerEvent) => {
       pendingPointer.current = { x: event.clientX, y: event.clientY };
@@ -187,6 +226,18 @@ export function BlockBlastDay92() {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
+      document.removeEventListener("touchmove", stopPageMovement, true);
+      document.removeEventListener("wheel", stopPageMovement, true);
+      body.style.position = previous.position;
+      body.style.top = previous.top;
+      body.style.left = previous.left;
+      body.style.right = previous.right;
+      body.style.width = previous.width;
+      body.style.overflow = previous.overflow;
+      body.style.touchAction = previous.touchAction;
+      html.style.overflow = previous.htmlOverflow;
+      html.style.overscrollBehavior = previous.htmlOverscroll;
+      window.scrollTo(0, scrollY);
       if (moveFrame.current !== null) window.cancelAnimationFrame(moveFrame.current);
       moveFrame.current = null;
     };
@@ -217,7 +268,7 @@ export function BlockBlastDay92() {
     if (v && drag.row + y >= 0 && drag.row + y < SIZE && drag.col + x >= 0 && drag.col + x < SIZE) previewCells.add((drag.row + y) + ":" + (drag.col + x));
   }));
 
-  return <div className={`bb-wood mx-auto w-full max-w-[620px] overflow-hidden rounded-[30px] border border-[#75452c] p-4 text-[#f4dca8] shadow-[0_24px_70px_rgba(24,10,3,.48)] sm:p-6 ${drag ? "bb-dragging" : ""}`} style={drag ? { touchAction: "none", overscrollBehavior: "none" } : undefined}>
+  return <div ref={rootRef} className={`bb-wood mx-auto w-full max-w-[620px] scroll-mt-2 overflow-hidden rounded-[24px] border border-[#75452c] p-2.5 text-[#f4dca8] shadow-[0_24px_70px_rgba(24,10,3,.48)] sm:rounded-[30px] sm:p-5 ${drag ? "bb-dragging" : ""}`} style={drag ? { touchAction: "none", overscrollBehavior: "none" } : undefined}>
     <style>{`
       @keyframes bb-pop { 0%{transform:scale(.72);opacity:.55} 65%{transform:scale(1.13);opacity:1} 100%{transform:scale(1);opacity:1} }
       @keyframes bb-clear { 0%{transform:scale(1);filter:brightness(1)} 45%{transform:scale(1.12);filter:brightness(2.1)} 100%{transform:scale(.15);opacity:0;filter:brightness(2.8)} }
@@ -231,15 +282,15 @@ export function BlockBlastDay92() {
       .bb-cell{background:linear-gradient(145deg,#3b2117,#452719);box-shadow:inset 1px 1px 2px #1d0d08, inset -1px -1px 1px #70462d}\n      .bb-piece{contain:layout paint}\n      .bb-board-cell{contain:layout paint;will-change:background,box-shadow}
     `}</style>
     <div className="text-center">
-      <p className="text-[10px] font-bold tracking-[.34em] text-[#c99c5a]">L&G ARCADE · DÍA 9.2</p>
-      <h3 className="mt-1 text-3xl font-black tracking-[-.06em] text-[#f0d18a] drop-shadow-[0_3px_4px_#1c0c06] sm:text-4xl">BLOCK BLAST</h3>
-      <p className="mt-1 text-sm text-[#c7a77b]">Arrastra · Encaja · Completa</p>
+      <p className="text-[9px] font-bold tracking-[.3em] text-[#c99c5a]">L&G ARCADE · DÍA 9.2</p>
+      <h3 className="mt-0.5 text-2xl font-black tracking-[-.06em] text-[#f0d18a] drop-shadow-[0_3px_4px_#1c0c06] sm:text-4xl">BLOCK BLAST</h3>
+      <p className="mt-0.5 text-xs text-[#c7a77b]">Arrastra · Encaja · Completa</p>
     </div>
-    <div className="mt-5 flex items-center justify-between rounded-2xl border border-[#8b5c37] bg-[#3b2117]/80 px-4 py-3 shadow-inner">
-      <div><p className="text-[9px] font-bold tracking-[.2em] text-[#c4a06d]">PUNTOS</p><p className="font-mono text-4xl font-black tabular-nums text-[#13c5c6] drop-shadow-[0_0_8px_#0c9fa7] sm:text-5xl">{game.score.toLocaleString("es-ES")}</p></div>
+    <div className="mt-2.5 flex items-center justify-between rounded-2xl border border-[#8b5c37] bg-[#3b2117]/80 px-4 py-3 shadow-inner">
+      <div><p className="text-[9px] font-bold tracking-[.2em] text-[#c4a06d]">PUNTOS</p><p className="font-mono text-3xl font-black tabular-nums text-[#13c5c6] drop-shadow-[0_0_8px_#0c9fa7] sm:text-5xl">{game.score.toLocaleString("es-ES")}</p></div>
       <div className="text-right"><p className="text-[9px] font-bold tracking-[.2em] text-slate-400">OBJETIVO · 100.000</p><div className="mt-2 h-2 w-32 overflow-hidden rounded-full bg-[#24130d]"><div className="h-full rounded-full bg-[#17c6c6] transition-all duration-500" style={{width:Math.min(100,game.score/TARGET*100)+"%"}} /></div></div>
     </div>
-    <div ref={boardRef} className="relative mt-4 grid aspect-square w-full grid-cols-8 gap-[3px] rounded-[9px] border-2 border-[#875637] bg-[#2b170f] p-[5px] shadow-[0_8px_18px_#1b0c07aa,inset_0_0_12px_#160a06] sm:gap-1 sm:p-2" style={{touchAction:"none"}}>
+    <div ref={boardRef} className="relative mx-auto mt-2.5 grid aspect-square w-full max-w-[min(100%,calc(100svh-300px))] grid-cols-8 gap-[3px] rounded-[9px] border-2 border-[#875637] bg-[#2b170f] p-[5px] shadow-[0_8px_18px_#1b0c07aa,inset_0_0_12px_#160a06] sm:gap-1 sm:p-2" style={{touchAction:"none"}}>
       {game.board.flatMap((line,y)=>line.map((value,x)=>{
         const key=y+":"+x;
         const preview=previewCells.has(key);
@@ -253,7 +304,7 @@ export function BlockBlastDay92() {
       }))}
 
     </div>
-    <p className="mt-3 min-h-6 text-center text-xs font-semibold text-[#d5b88c]">{busy ? "¡Bien hecho! Mira cómo desaparecen los bloques…" : hint}</p>
+    <p className="mt-1.5 min-h-5 text-center text-[11px] font-semibold text-[#d5b88c]">{busy ? "¡Bien hecho! Mira cómo desaparecen los bloques…" : hint}</p>
     {drag && dragShape && <div className="pointer-events-none fixed z-[100] -translate-x-1/2" style={{left:drag.x,top:Math.max(4,drag.y-(dragShape.length*Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82))-0)-86)}}>
       <div className="drop-shadow-[0_8px_12px_rgba(0,0,0,.42)]">
         <div className="grid gap-[3px]" style={{gridTemplateColumns:`repeat(${Math.max(...dragShape.map(line=>line.length))}, ${Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82))}px)`}}>
@@ -261,8 +312,8 @@ export function BlockBlastDay92() {
         </div>
       </div>
     </div>}
-    {!won && !game.over && <div className="mt-3 grid grid-cols-3 gap-3 rounded-2xl border border-[#805333] bg-[#321c13]/75 p-3 shadow-inner sm:p-4">
-      {game.pieces.map((shape,i)=><div key={i} className="flex min-h-[104px] items-center justify-center">
+    {!won && !game.over && <div className="mt-2 grid grid-cols-3 gap-2 rounded-2xl border border-[#805333] bg-[#321c13]/75 p-3 shadow-inner sm:p-4">
+      {game.pieces.map((shape,i)=><div key={i} className="flex min-h-[76px] items-center justify-center">
         {shape && <button type="button" aria-label="Arrastrar pieza al tablero" disabled={busy} onPointerDown={e=>{e.preventDefault();updateDrag(i,e.clientX,e.clientY);}} className="bb-piece rounded-xl p-2 transition-transform hover:scale-105 active:scale-95 disabled:opacity-30">
           <div className="grid gap-[4px]" style={{gridTemplateColumns:`repeat(${Math.max(...shape.map(r=>r.length))}, clamp(15px,4.4vw,25px))`}}>
             {shape.flatMap((line,y)=>line.map((v,x)=><span key={y+"-"+x} className="block rounded-[5px]" style={{width:"clamp(15px,4.4vw,25px)",height:"clamp(15px,4.4vw,25px)",background:v?BLOCK_PAINTS[i%BLOCK_PAINTS.length].background:"transparent",boxShadow:v?BLOCK_PAINTS[i%BLOCK_PAINTS.length].shadow:"none"}} />))}
@@ -270,7 +321,7 @@ export function BlockBlastDay92() {
         </button>}
       </div>)}
     </div>}
-    {won ? <div className="mt-5 rounded-3xl bg-sky-50 p-4 text-center"><p className="text-2xl font-black text-sky-700">¡RECUERDO DESBLOQUEADO! 🩵</p><p className="mt-1 text-sm text-slate-600">Has conseguido los 100.000 puntos.</p><img src={REVEAL_PHOTO} alt="Foto especial desbloqueada" className="mt-4 max-h-[560px] w-full rounded-2xl object-contain" /><button onClick={restart} className="mt-4 rounded-full bg-slate-900 px-6 py-3 text-sm font-bold text-white">Volver a jugar</button></div> : game.over ? <div className="mt-4 rounded-2xl bg-rose-50 p-4 text-center"><p className="text-xl font-black">¡No quedan movimientos!</p><p className="mt-1 text-sm text-slate-600">Te faltan {Math.max(0,TARGET-game.score).toLocaleString("es-ES")} puntos para descubrir la foto.</p><button onClick={retryAfterLoss} className="mt-3 rounded-full bg-slate-900 px-5 py-2 font-bold text-white">Seguir con mis puntos</button></div> : <div className="mt-4 flex items-center justify-between"><p className="text-[10px] font-medium text-[#c4a06d]">RÉCORD · {Math.max(best,game.score).toLocaleString("es-ES")}</p><button onClick={restart} className="rounded-full border border-[#9a7047] bg-[#70462b] px-4 py-2 text-xs font-bold text-[#f4dca8] transition hover:bg-[#805333]">Reiniciar</button></div>}
+    {won ? <div className="mt-5 rounded-3xl bg-sky-50 p-4 text-center"><p className="text-2xl font-black text-sky-700">¡RECUERDO DESBLOQUEADO! 🩵</p><p className="mt-1 text-sm text-slate-600">Has conseguido los 100.000 puntos.</p><img src={REVEAL_PHOTO} alt="Foto especial desbloqueada" className="mt-4 max-h-[560px] w-full rounded-2xl object-contain" /><button onClick={restart} className="mt-4 rounded-full bg-slate-900 px-6 py-3 text-sm font-bold text-white">Volver a jugar</button></div> : game.over ? <div className="mt-4 rounded-2xl bg-rose-50 p-4 text-center"><p className="text-xl font-black">¡No quedan movimientos!</p><p className="mt-1 text-sm text-slate-600">Te faltan {Math.max(0,TARGET-game.score).toLocaleString("es-ES")} puntos para descubrir la foto.</p><button onClick={retryAfterLoss} className="mt-3 rounded-full bg-slate-900 px-5 py-2 font-bold text-white">Seguir con mis puntos</button></div> : <div className="mt-2 flex items-center justify-between"><p className="text-[10px] font-medium text-[#c4a06d]">RÉCORD · {Math.max(best,game.score).toLocaleString("es-ES")}</p><button onClick={restart} className="rounded-full border border-[#9a7047] bg-[#70462b] px-4 py-2 text-xs font-bold text-[#f4dca8] transition hover:bg-[#805333]">Reiniciar</button></div>}
     <p className="mt-4 text-center text-[9px] font-semibold tracking-[.18em] text-[#b58a5d]">DESLIZA LAS PIEZAS HASTA EL TABLERO</p>
   </div>;
 }
