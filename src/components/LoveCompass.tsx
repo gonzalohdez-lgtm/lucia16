@@ -142,7 +142,7 @@ export function LoveCompass() {
           <div className="absolute h-32 w-1 origin-center transition-transform duration-150" style={{ transform: `rotate(${rotation}deg)` }}>
             <div className="absolute -top-1 left-1/2 h-0 w-0 -translate-x-1/2 border-x-[12px] border-b-[35px] border-x-transparent border-b-cyan-200 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]"/>
             <div className="absolute top-8 left-1/2 h-16 w-[3px] -translate-x-1/2 rounded-full bg-white/30"/>
-          </div><span className="z-10 text-3xl">🩵</span>
+          </div><div className="z-10 flex flex-col items-center justify-center"><span className="relative flex h-5 w-5 items-center justify-center"><span className="absolute h-5 w-5 animate-ping rounded-full bg-cyan-300/40"/><span className="relative h-3 w-3 rounded-full border-2 border-white bg-cyan-300 shadow-[0_0_12px_rgba(103,232,249,0.95)]"/></span><span className="mt-1 text-[9px] font-extrabold tracking-widest text-cyan-100">TÚ</span></div>
         </div>
       </div>
       <p className="text-sm text-cyan-100">{bearing === null ? "Activa la brújula para encontrarme…" : `Dirección hacia mí: ${Math.round(bearing)}°`}</p>
