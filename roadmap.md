@@ -8,4 +8,5 @@
 - [x] Selector de Lucía/Gonzalo y sesiones con PIN opcional.
 - [x] Guardado separado en Cloud y restauración al entrar.
 - [x] Añadir persistencia al Tetris, puzle y fechas; incluir juegos que ya guardan localmente.
-- [ ] Verificar recuperación en un segundo dispositivo y aislamiento de perfiles.
+- [x] Probar persistencia, aislamiento de perfiles y recuperación con pruebas aisladas; revisar selector en móvil y escritorio.
+- [ ] Verificar entrada real y recuperación en otro dispositivo: pendiente del PIN de un perfil existente, que no se ha solicitado ni cambiado.
