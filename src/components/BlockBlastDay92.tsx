@@ -25,6 +25,7 @@ type Shape = number[][];
 type Game = { board: number[][]; pieces: (Shape | null)[]; score: number; over: boolean };
 type Drag = { index: number; x: number; y: number; row: number; col: number; valid: boolean; color: number };
 const emptyBoard = () => Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+const previewHeightOffset = (_shape: Shape, previewCell: number) => previewCell * 0;
 const randomShape = (): Shape => SHAPES[Math.floor(Math.random() * SHAPES.length)]!;
 const newGame = (): Game => ({ board: emptyBoard(), pieces: [randomShape(), randomShape(), randomShape()], score: 0, over: false });
 const fits = (board: number[][], shape: Shape, row: number, col: number) =>
@@ -49,6 +50,8 @@ export function BlockBlastDay92() {
   const [busy, setBusy] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Drag | null>(null);
+  const pendingPointer = useRef<{ x: number; y: number } | null>(null);
+  const moveFrame = useRef<number | null>(null);
   const won = game.score >= TARGET;
   const best = useMemo(() => {
     try { return Number(localStorage.getItem("lg-block-blast-92-best") || 0); } catch { return 0; }
@@ -128,37 +131,59 @@ export function BlockBlastDay92() {
 
   useEffect(() => {
     if (!drag) return;
-    const move = (event: PointerEvent) => updateDrag(drag.index, event.clientX, event.clientY);
+    // Agrupa los movimientos del dedo: como máximo un render por frame.
+    const move = (event: PointerEvent) => {
+      pendingPointer.current = { x: event.clientX, y: event.clientY };
+      if (moveFrame.current === null) {
+        moveFrame.current = window.requestAnimationFrame(() => {
+          moveFrame.current = null;
+          const point = pendingPointer.current;
+          const current = dragRef.current;
+          if (point && current) updateDrag(current.index, point.x, point.y);
+        });
+      }
+    };
     const up = (event: PointerEvent) => {
+      if (moveFrame.current !== null) {
+        window.cancelAnimationFrame(moveFrame.current);
+        moveFrame.current = null;
+      }
+      pendingPointer.current = null;
       const current = dragRef.current;
       if (current) {
-        // Recalcular con las coordenadas exactas del pointerup evita soltar
-        // usando una posición anterior al último movimiento recibido.
         const rect = boardRef.current?.getBoundingClientRect();
         const shape = game.pieces[current.index];
         if (rect && shape) {
           const cell = rect.width / SIZE;
           const previewCell = Math.max(20, Math.min(34, rect.width / SIZE * .82));
-          const previewHeight = shape.length * previewCell + Math.max(0, shape.length - 1) * 3;
-          const silhouetteCenterX = event.clientX;
-          const silhouetteCenterY = event.clientY - 86 - previewHeight / 2;
-          const col = Math.floor((silhouetteCenterX - rect.left) / cell - (Math.max(...shape.map(r => r.length)) - 1) / 2);
-          const row = Math.floor((silhouetteCenterY - rect.top) / cell - (shape.length - 1) / 2);
+          const previewHeight = shape.length * previewCell + Math.max(0, previewHeightOffset(shape, previewCell));
+          const centerY = event.clientY - 86 - previewHeight / 2;
+          const col = Math.floor((event.clientX - rect.left) / cell - (Math.max(...shape.map(r => r.length)) - 1) / 2);
+          const row = Math.floor((centerY - rect.top) / cell - (shape.length - 1) / 2);
           commitPlacement(current.index, row, col, current.color);
         }
       }
       setDrag(null);
       dragRef.current = null;
     };
-    window.addEventListener("pointermove", move);
+    const cancel = () => {
+      if (moveFrame.current !== null) window.cancelAnimationFrame(moveFrame.current);
+      moveFrame.current = null;
+      pendingPointer.current = null;
+      setDrag(null);
+      dragRef.current = null;
+    };
+    window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
+    window.addEventListener("pointercancel", cancel);
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointercancel", cancel);
+      if (moveFrame.current !== null) window.cancelAnimationFrame(moveFrame.current);
+      moveFrame.current = null;
     };
-  });
+  }, [drag?.index, game.board, game.pieces, game.over, busy, won]);
 
   const retryAfterLoss = () => {
     const next: Game = { ...newGame(), score: game.score, over: false };
@@ -196,7 +221,7 @@ export function BlockBlastDay92() {
       .bb-piece:active{cursor:grabbing}
       .bb-wood{background-color:#56321f;background-image:radial-gradient(ellipse at 50% 0%,rgba(190,123,65,.25),transparent 58%),repeating-linear-gradient(3deg,rgba(20,8,2,.10) 0px,rgba(20,8,2,.10) 2px,rgba(255,199,125,.025) 3px,transparent 9px),linear-gradient(135deg,#69412a,#452719 55%,#59331f)}
       .bb-gold{background:linear-gradient(145deg,#f3d994 0%,#d7b66c 42%,#9f783b 100%);box-shadow:inset 1px 1px 2px #fff0b8,inset -2px -2px 3px #755126,0 2px 3px #1e0e0755}
-      .bb-cell{background:linear-gradient(145deg,#3b2117,#452719);box-shadow:inset 1px 1px 2px #1d0d08, inset -1px -1px 1px #70462d}
+      .bb-cell{background:linear-gradient(145deg,#3b2117,#452719);box-shadow:inset 1px 1px 2px #1d0d08, inset -1px -1px 1px #70462d}\n      .bb-piece{contain:layout paint}\n      .bb-board-cell{contain:layout paint;will-change:background,box-shadow}
     `}</style>
     <div className="text-center">
       <p className="text-[10px] font-bold tracking-[.34em] text-[#c99c5a]">L&G ARCADE · DÍA 9.2</p>
@@ -214,7 +239,7 @@ export function BlockBlastDay92() {
         const previewValid=drag?.valid ?? false;
         const paintValue=preview && previewValid ? drag!.color : value;
         const paint=paintValue ? BLOCK_PAINTS[paintValue-1] : null;
-        return <div key={key} className={`relative aspect-square min-w-0 overflow-hidden rounded-[5px] sm:rounded-[7px] ${clearing.includes(key)?"bb-clearing":""}`} style={{background:paint?.background ?? "transparent",boxShadow:paint?.shadow ?? "inset 1px 1px 2px #1c0d08,inset -1px -1px 1px #70462d",transition:"background .18s ease, box-shadow .18s ease"}}>
+        return <div key={key} className={`bb-board-cell relative aspect-square min-w-0 overflow-hidden rounded-[5px] sm:rounded-[7px] ${clearing.includes(key)?"bb-clearing":""}`} style={{background:paint?.background ?? "transparent",boxShadow:paint?.shadow ?? "inset 1px 1px 2px #1c0d08,inset -1px -1px 1px #70462d",transition:"background .18s ease, box-shadow .18s ease"}}>
           {value>0 && <span className="pointer-events-none absolute inset-[1px] rounded-[4px] border border-white/30" />}
           {preview && <span className={`pointer-events-none absolute inset-0 rounded-[5px] border-2 ${previewValid?"border-white/90":"border-rose-400"}`} />}
         </div>;
