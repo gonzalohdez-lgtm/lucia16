@@ -190,10 +190,10 @@ export function BlockBlastDay92() {
 
     </div>
     <p className="mt-3 min-h-6 text-center text-xs font-semibold text-[#d5b88c]">{busy ? "¡Bien hecho! Mira cómo desaparecen los bloques…" : hint}</p>
-    {drag && dragShape && <div className="pointer-events-none fixed z-[100] -translate-x-1/2" style={{left:drag.x,top:Math.max(8,drag.y-(dragShape.length*Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82))-30))}}>
-      <div className="rounded-2xl border border-white/80 bg-slate-900/90 p-2.5 shadow-[0_12px_35px_rgba(15,23,42,.38)] backdrop-blur-sm">
+    {drag && dragShape && <div className="pointer-events-none fixed z-[100] -translate-x-1/2" style={{left:drag.x,top:Math.max(4,drag.y-(dragShape.length*Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82))-0)-86)}}>
+      <div className="drop-shadow-[0_8px_12px_rgba(0,0,0,.42)]">
         <div className="grid gap-[3px]" style={{gridTemplateColumns:`repeat(${Math.max(...dragShape.map(line=>line.length))}, ${Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82))}px)`}}>
-          {dragShape.flatMap((line,y)=>line.map((v,x)=><span key={y+"-"+x} className="block rounded-[5px]" style={{width:Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82)),height:Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82)),background:v?(drag.valid?BLOCK_PAINTS[drag.color-1].background:"#fb7185"):"transparent",boxShadow:v?(drag.valid?BLOCK_PAINTS[drag.color-1].shadow:"0 0 10px #fb7185"):"none",border:v?"1px solid #ffffff55":"none"}} />))}
+          {dragShape.flatMap((line,y)=>line.map((v,x)=><span key={y+"-"+x} className="block rounded-[6px]" style={{width:Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82)),height:Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82)),background:v?(drag.valid?BLOCK_PAINTS[drag.color-1].background:"#fb7185"):"transparent",boxShadow:v?(drag.valid?BLOCK_PAINTS[drag.color-1].shadow:"0 0 10px #fb7185"):"none",border:v?"1px solid #ffffff70":"none"}} />))}
         </div>
       </div>
     </div>}
