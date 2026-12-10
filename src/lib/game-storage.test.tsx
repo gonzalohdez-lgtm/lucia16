@@ -6,6 +6,12 @@ const schema = z.object({ lines: z.number().int().min(0), completed: z.boolean()
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 describe("partidas persistentes", () => {
+ it("restaura los valores por defecto de partidas anteriores", () => {
+  const withDefaults = schema.extend({ next: z.number().default(2) });
+  localStorage.setItem("lg-game-tetris", '{"lines":1,"completed":false}');
+  const hook = renderHook(() => useSavedGame("lg-game-tetris", withDefaults, () => ({ lines: 0, completed: false, next: 2 })));
+  expect(hook.result.current[0].next).toBe(2);
+ });
  it("recupera líneas y victoria tras cerrar y volver a abrir", () => {
   const first = renderHook(() => useSavedGame("lg-game-tetris", schema, () => ({ lines: 0, completed: false })));
   act(() => first.result.current[1]({ lines: 10, completed: true }));

@@ -1,7 +1,7 @@
 export const PROFILE_KEY = "lg-profile";
 // Explicitly exclude credentials, password gates, and unrelated browser storage.
 export function isProgressKey(key: string) {
-  return /^(lucia-(sticker|archivo|day|roulette|seek|busca|claw|couple|questions|photodates|jigsaw|moments)|lg-game-|soleao-v3$|mochi-romantico-v2$|cl_deluxe_)/.test(key);
+  return /^(lucia-(sticker|archivo|day|roulette|seek|busca|claw|couple|questions|photodates|jigsaw|moments)|lg-game-|lg-block-blast-92(?:-best)?$|soleao-v3$|mochi-romantico-v2$|cl_deluxe_)/.test(key);
 }
 export function snapshotProgress(storage: Storage) {
   const out: Record<string, string> = {};

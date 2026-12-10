@@ -74,7 +74,12 @@ export function BlockBlastDay92() {
     const next: Game = { board, pieces: refilled, score: game.score + gained, over: false };
     const finish = () => {
       const finalBoard = board.map(line => [...line]);
-      cleared.forEach(key => { const [y, x] = key.split(":").map(Number); finalBoard[y]![x] = 0; });
+      cleared.forEach(key => {
+        const [y, x] = key.split(":").map(Number);
+        if (y === undefined || x === undefined) return;
+        const line = finalBoard[y];
+        if (line) line[x] = 0;
+      });
       next.board = finalBoard;
       next.over = !refilled.some(p => p && canPlaceAnywhere(finalBoard, p)) && next.score < TARGET;
       save(next);
