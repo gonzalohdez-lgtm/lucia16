@@ -160,6 +160,16 @@ export function BlockBlastDay92() {
     };
   });
 
+  const retryAfterLoss = () => {
+    const next: Game = { ...newGame(), score: game.score, over: false };
+    save(next);
+    setDrag(null);
+    dragRef.current = null;
+    setClearing([]);
+    setBusy(false);
+    setHint("Nueva oportunidad. ¡Tus puntos se mantienen! Sigue desde tu puntuación anterior.");
+  };
+
   const restart = () => {
     const next = newGame();
     save(next);
@@ -228,7 +238,7 @@ export function BlockBlastDay92() {
         </button>}
       </div>)}
     </div>}
-    {won ? <div className="mt-5 rounded-3xl bg-sky-50 p-4 text-center"><p className="text-2xl font-black text-sky-700">¡RECUERDO DESBLOQUEADO! 🩵</p><p className="mt-1 text-sm text-slate-600">Has conseguido los 100.000 puntos.</p><img src={REVEAL_PHOTO} alt="Foto especial desbloqueada" className="mt-4 max-h-[560px] w-full rounded-2xl object-contain" /><button onClick={restart} className="mt-4 rounded-full bg-slate-900 px-6 py-3 text-sm font-bold text-white">Volver a jugar</button></div> : game.over ? <div className="mt-4 rounded-2xl bg-rose-50 p-4 text-center"><p className="text-xl font-black">¡No quedan movimientos!</p><p className="mt-1 text-sm text-slate-600">Te faltan {Math.max(0,TARGET-game.score).toLocaleString("es-ES")} puntos para descubrir la foto.</p><button onClick={restart} className="mt-3 rounded-full bg-slate-900 px-5 py-2 font-bold text-white">Reintentar</button></div> : <div className="mt-4 flex items-center justify-between"><p className="text-[10px] font-medium text-[#c4a06d]">RÉCORD · {Math.max(best,game.score).toLocaleString("es-ES")}</p><button onClick={restart} className="rounded-full border border-[#9a7047] bg-[#70462b] px-4 py-2 text-xs font-bold text-[#f4dca8] transition hover:bg-[#805333]">Reiniciar</button></div>}
+    {won ? <div className="mt-5 rounded-3xl bg-sky-50 p-4 text-center"><p className="text-2xl font-black text-sky-700">¡RECUERDO DESBLOQUEADO! 🩵</p><p className="mt-1 text-sm text-slate-600">Has conseguido los 100.000 puntos.</p><img src={REVEAL_PHOTO} alt="Foto especial desbloqueada" className="mt-4 max-h-[560px] w-full rounded-2xl object-contain" /><button onClick={restart} className="mt-4 rounded-full bg-slate-900 px-6 py-3 text-sm font-bold text-white">Volver a jugar</button></div> : game.over ? <div className="mt-4 rounded-2xl bg-rose-50 p-4 text-center"><p className="text-xl font-black">¡No quedan movimientos!</p><p className="mt-1 text-sm text-slate-600">Te faltan {Math.max(0,TARGET-game.score).toLocaleString("es-ES")} puntos para descubrir la foto.</p><button onClick={retryAfterLoss} className="mt-3 rounded-full bg-slate-900 px-5 py-2 font-bold text-white">Seguir con mis puntos</button></div> : <div className="mt-4 flex items-center justify-between"><p className="text-[10px] font-medium text-[#c4a06d]">RÉCORD · {Math.max(best,game.score).toLocaleString("es-ES")}</p><button onClick={restart} className="rounded-full border border-[#9a7047] bg-[#70462b] px-4 py-2 text-xs font-bold text-[#f4dca8] transition hover:bg-[#805333]">Reiniciar</button></div>}
     <p className="mt-4 text-center text-[9px] font-semibold tracking-[.18em] text-[#b58a5d]">DESLIZA LAS PIEZAS HASTA EL TABLERO</p>
   </div>;
 }
