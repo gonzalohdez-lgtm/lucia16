@@ -18,10 +18,10 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <ProfileGate><Advent /></ProfileGate>,
+  component: () => <ProfileGate>{profile => <Advent profile={profile} />}</ProfileGate>,
 });
 
-function Advent() {
+function Advent({ profile }: { profile: "lucia" | "gonzalo" }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [, setClock] = useState(0);
   useEffect(() => {
@@ -32,7 +32,10 @@ function Advent() {
   const [noteOpen, setNoteOpen] = useState(false);
   const closeRiver = useCallback(() => setRiver(false), []);
   const isAvailable = (i: number) => {
-    // El día 15 permanece cerrado manualmente.
+    // El perfil de Gonzalo tiene todos los días abiertos.
+    if (profile === "gonzalo") return true;
+
+    // El día 15 permanece cerrado manualmente solo en el perfil de Lucía.
     if (i === 14) return false;
 
     const parts = new Intl.DateTimeFormat("en-GB", {
