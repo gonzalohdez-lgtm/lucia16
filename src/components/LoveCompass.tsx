@@ -71,10 +71,17 @@ export function LoveCompass() {
         setHeading((e.webkitCompassHeading + 360) % 360);
         return;
       }
-      // Other browsers: use alpha only when the event is explicitly absolute.
+      // Browsers with an absolute sensor report true-north heading through alpha.
+      // Some mobile browsers (including embedded iOS webviews) emit only relative
+      // deviceorientation events. Accept those as a fallback so the needle still
+      // follows the handset instead of remaining frozen. The bearing is approximate
+      // in this fallback because the browser has not supplied a true-north reference.
       if (typeof e.alpha === "number" && Number.isFinite(e.alpha)) {
         const isAbsolute = ("absolute" in e && e.absolute === true) || event.type === "deviceorientationabsolute";
-        if (isAbsolute) setHeading((360 - e.alpha + 360) % 360);
+        setHeading((360 - e.alpha + 360) % 360);
+        if (!isAbsolute) {
+          setStatus("Orientación del móvil detectada. La dirección puede ser aproximada en este navegador.");
+        }
       }
     };
     orientationHandler.current = handleOrientation;
