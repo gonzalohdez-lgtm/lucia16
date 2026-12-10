@@ -34,11 +34,31 @@ function Advent() {
   const isAvailable = (i: number) => {
     // El día 15 permanece cerrado manualmente.
     if (i === 14) return false;
-    // Apertura manual: los días 1-7 y el 9 quedan disponibles aunque aún no haya llegado su fecha.
-    if (i <= 6 || i === 8) return true;
-    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Madrid",
+      year: "numeric", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "numeric", hourCycle: "h23",
+    }).formatToParts(new Date());
     const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
     const year = Number(date["year"]), month = Number(date["month"]), day = Number(date["day"]);
+    const hour = Number(date["hour"]), minute = Number(date["minute"]);
+
+    // El 9.2 permanece cerrado hasta el 11 de diciembre de 2026 a las 06:30 (hora peninsular).
+    if (i === 23) {
+      return year > 2026 || (year === 2026 && (
+        month > 12 || (month === 12 && (
+          day > 11 || (day === 11 && (hour > 6 || (hour === 6 && minute >= 30)))
+        ))
+      ));
+    }
+
+    // Los días añadidos 7.1 y 9.1 siguen la disponibilidad de sus días principales.
+    if (i === 21) i = 6;
+    if (i === 22) i = 8;
+
+    // Apertura manual: los días 1-7 y el 9 quedan disponibles aunque aún no haya llegado su fecha.
+    if (i <= 6 || i === 8) return true;
     return year > 2026 || (year === 2026 && month === 12 && day >= i + 1);
   };
   const open = (i: number) => setSelected(i);
@@ -65,7 +85,7 @@ function Advent() {
 
         <div className="mt-10 grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-7">
           {calendarItems.map(({ day: d, index: i, label }) => {
-            const available = isAvailable(i === 21 ? 6 : i === 22 || i === 23 ? 8 : i);
+            const available = isAvailable(i);
             return (
               <button key={label} onClick={() => { if (available) open(i); }} aria-disabled={!available}
                 className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border border-border font-serif text-3xl shadow-sm transition ${i === 20 ? "bg-accent" : "bg-card"} ${available ? "cursor-pointer hover:-translate-y-1 hover:bg-secondary" : "cursor-not-allowed opacity-45"}`}>
