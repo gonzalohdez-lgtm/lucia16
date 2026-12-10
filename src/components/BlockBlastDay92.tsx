@@ -173,9 +173,16 @@ export function BlockBlastDay92() {
           {preview && <span className={`pointer-events-none absolute inset-0 rounded-[5px] border-2 ${previewValid?"border-white/90":"border-rose-400"}`} />}
         </div>;
       }))}
-      {drag && <div className="pointer-events-none absolute z-20 rounded-xl border-2 border-dashed" style={{left:`${(drag.col/ SIZE)*100}%`,top:`${(drag.row/SIZE)*100}%`,width:`${(Math.max(...(dragShape??[[1]]).map(r=>r.length))/SIZE)*100}%`,height:`${((dragShape??[[1]]).length/SIZE)*100}%`,borderColor:drag.valid?"#0ea5e9":"#f87171",background:drag.valid?"#38bdf822":"#fb718522"}} />}
+
     </div>
     <p className="mt-3 min-h-6 text-center text-xs font-medium text-slate-500">{busy ? "¡Bien hecho! Mira cómo desaparecen los bloques…" : hint}</p>
+    {drag && dragShape && <div className="pointer-events-none fixed z-[100] -translate-x-1/2" style={{left:drag.x,top:Math.max(8,drag.y-(dragShape.length*Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82))-30))}}>
+      <div className="rounded-2xl border border-white/80 bg-slate-900/90 p-2.5 shadow-[0_12px_35px_rgba(15,23,42,.38)] backdrop-blur-sm">
+        <div className="grid gap-[3px]" style={{gridTemplateColumns:`repeat(${Math.max(...dragShape.map(line=>line.length))}, ${Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82))}px)`}}>
+          {dragShape.flatMap((line,y)=>line.map((v,x)=><span key={y+"-"+x} className="block rounded-[5px]" style={{width:Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82)),height:Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82)),background:v?(drag.valid?COLORS[drag.index%COLORS.length]:"#fb7185"):"transparent",boxShadow:v?"inset 0 1px 2px #ffffffbb,0 3px 7px #00000035":"none",border:v?"1px solid #ffffff55":"none"}} />))}
+        </div>
+      </div>
+    </div>}
     {!won && !game.over && <div className="mt-3 grid grid-cols-3 gap-3 rounded-2xl bg-slate-50 p-3 sm:p-4">
       {game.pieces.map((shape,i)=><div key={i} className="flex min-h-[104px] items-center justify-center">
         {shape && <button type="button" aria-label="Arrastrar pieza al tablero" disabled={busy} onPointerDown={e=>{e.preventDefault();updateDrag(i,e.clientX,e.clientY);}} className="bb-piece rounded-xl p-2 transition-transform hover:scale-105 active:scale-95 disabled:opacity-30">
