@@ -10,7 +10,7 @@ function restore(progress: Record<string, string>) {
   clearProgress(localStorage);
   Object.entries(mergeProgress({}, progress)).forEach(([k,v]) => localStorage.setItem(k,v));
 }
-export function ProfileGate({ children }: { children: ReactNode }) {
+export function ProfileGate({ children }: { children: (profile: Profile) => ReactNode }) {
   const login = useServerFn(loginGameProfile), load = useServerFn(loadGameProgress), save = useServerFn(saveGameProgress), logout = useServerFn(logoutGameProfile);
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
@@ -108,7 +108,7 @@ export function ProfileGate({ children }: { children: ReactNode }) {
       <Button variant="outline" size="sm" disabled={busy} onClick={() => void change()}>Cambiar perfil</Button>
       {error && <p role="alert" className="w-full text-center text-destructive">{error}</p>}
     </div>
-    {children}
+    {children(session.profile)}
   </>;
   return <main className="flex min-h-screen items-center justify-center bg-background px-5 text-foreground">
     <div className="w-full max-w-sm text-center">
