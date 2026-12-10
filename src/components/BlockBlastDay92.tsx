@@ -111,8 +111,15 @@ export function BlockBlastDay92() {
     const shape = game.pieces[index];
     if (!rect || !shape) return;
     const cell = rect.width / SIZE;
-    const col = Math.floor((clientX - rect.left) / cell - (Math.max(...shape.map(r => r.length)) - 1) / 2);
-    const row = Math.floor((clientY - rect.top) / cell - (shape.length - 1) / 2);
+    // El centro de la figura flotante es el punto real de colocación:
+    // se calcula con el mismo desplazamiento que usa la previsualización sobre el dedo.
+    const previewCell = Math.max(20, Math.min(34, rect.width / SIZE * .82));
+    const previewHeight = shape.length * previewCell + Math.max(0, shape.length - 1) * 3;
+    const lift = 86;
+    const silhouetteCenterX = clientX;
+    const silhouetteCenterY = clientY - lift - previewHeight / 2;
+    const col = Math.floor((silhouetteCenterX - rect.left) / cell - (Math.max(...shape.map(r => r.length)) - 1) / 2);
+    const row = Math.floor((silhouetteCenterY - rect.top) / cell - (shape.length - 1) / 2);
     const color = dragRef.current?.index === index ? dragRef.current.color : Math.floor(Math.random() * COLORS.length) + 1;
     const next = { index, x: clientX, y: clientY, row, col, valid: fits(game.board, shape, row, col), color };
     dragRef.current = next;
@@ -124,7 +131,22 @@ export function BlockBlastDay92() {
     const move = (event: PointerEvent) => updateDrag(drag.index, event.clientX, event.clientY);
     const up = (event: PointerEvent) => {
       const current = dragRef.current;
-      if (current) commitPlacement(current.index, current.row, current.col, current.color);
+      if (current) {
+        // Recalcular con las coordenadas exactas del pointerup evita soltar
+        // usando una posición anterior al último movimiento recibido.
+        const rect = boardRef.current?.getBoundingClientRect();
+        const shape = game.pieces[current.index];
+        if (rect && shape) {
+          const cell = rect.width / SIZE;
+          const previewCell = Math.max(20, Math.min(34, rect.width / SIZE * .82));
+          const previewHeight = shape.length * previewCell + Math.max(0, shape.length - 1) * 3;
+          const silhouetteCenterX = event.clientX;
+          const silhouetteCenterY = event.clientY - 86 - previewHeight / 2;
+          const col = Math.floor((silhouetteCenterX - rect.left) / cell - (Math.max(...shape.map(r => r.length)) - 1) / 2);
+          const row = Math.floor((silhouetteCenterY - rect.top) / cell - (shape.length - 1) / 2);
+          commitPlacement(current.index, row, col, current.color);
+        }
+      }
       setDrag(null);
       dragRef.current = null;
     };
