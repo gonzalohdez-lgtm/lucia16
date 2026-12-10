@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const SIZE = 8;
-const TARGET = 1000;
+const TARGET = 100000;
 const REVEAL_PHOTO = "https://d2ol7oe51mr4n9.cloudfront.net/user_3Jba5ZniYw6lkKw3eBUZQS4yu7A/1ede0605-c31f-458c-a30a-e383b741eadd.jpg";
 const SHAPES = [
   [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]],
@@ -11,10 +11,19 @@ const SHAPES = [
   [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]], [[1,1],[1,0]],
   [[1,1],[0,1]], [[1,0],[1,1]], [[0,1],[1,1]],
 ];
-const COLORS = ["#D8B66A", "#D8B66A", "#D8B66A", "#D8B66A", "#D8B66A", "#D8B66A", "#D8B66A"];
+const COLORS = ["#D8B66A", "#35C6D4", "#F28A55", "#A78BFA", "#E96F9A", "#78C98B", "#F0C94E"];
+const BLOCK_PAINTS = [
+  { background: "linear-gradient(145deg,#fff0b0 0%,#d8b66a 43%,#8d642e 100%)", shadow: "inset 1px 1px 3px #fff8d8,inset -2px -2px 3px #70491e,0 3px 4px #160a0755" },
+  { background: "linear-gradient(145deg,#b8fbff 0%,#35c6d4 45%,#087b91 100%)", shadow: "inset 1px 1px 3px #e1ffff,inset -2px -2px 3px #075d70,0 3px 4px #160a0755" },
+  { background: "linear-gradient(145deg,#ffd0a8 0%,#f28a55 45%,#a83f2b 100%)", shadow: "inset 1px 1px 3px #fff0df,inset -2px -2px 3px #87351f,0 3px 4px #160a0755" },
+  { background: "linear-gradient(145deg,#e4d7ff 0%,#a78bfa 45%,#6042b3 100%)", shadow: "inset 1px 1px 3px #f7efff,inset -2px -2px 3px #4d3597,0 3px 4px #160a0755" },
+  { background: "linear-gradient(145deg,#ffc5dc 0%,#e96f9a 45%,#a93665 100%)", shadow: "inset 1px 1px 3px #ffe8f2,inset -2px -2px 3px #8f2854,0 3px 4px #160a0755" },
+  { background: "linear-gradient(145deg,#d2ffdb 0%,#78c98b 45%,#367b4c 100%)", shadow: "inset 1px 1px 3px #effff1,inset -2px -2px 3px #28613b,0 3px 4px #160a0755" },
+  { background: "linear-gradient(145deg,#fff2a8 0%,#f0c94e 45%,#ad791c 100%)", shadow: "inset 1px 1px 3px #fffbd5,inset -2px -2px 3px #936313,0 3px 4px #160a0755" },
+];
 type Shape = number[][];
 type Game = { board: number[][]; pieces: (Shape | null)[]; score: number; over: boolean };
-type Drag = { index: number; x: number; y: number; row: number; col: number; valid: boolean };
+type Drag = { index: number; x: number; y: number; row: number; col: number; valid: boolean; color: number };
 const emptyBoard = () => Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
 const randomShape = (): Shape => SHAPES[Math.floor(Math.random() * SHAPES.length)]!;
 const newGame = (): Game => ({ board: emptyBoard(), pieces: [randomShape(), randomShape(), randomShape()], score: 0, over: false });
@@ -52,7 +61,7 @@ export function BlockBlastDay92() {
     } catch {}
   };
 
-  const commitPlacement = (index: number, row: number, col: number) => {
+  const commitPlacement = (index: number, row: number, col: number, color: number) => {
     if (won || game.over || busy) return;
     const shape = game.pieces[index];
     if (!shape) return;
@@ -61,7 +70,7 @@ export function BlockBlastDay92() {
       return;
     }
     const board = game.board.map(line => [...line]);
-    shape.forEach((line, y) => line.forEach((v, x) => { if (v) board[row + y]![col + x] = (index % COLORS.length) + 1; }));
+    shape.forEach((line, y) => line.forEach((v, x) => { if (v) board[row + y]![col + x] = color; }));
     const fullRows = board.map((line, i) => line.every(Boolean) ? i : -1).filter(i => i >= 0);
     const fullCols = Array.from({ length: SIZE }, (_, x) => x).filter(x => board.every(line => line[x] !== 0));
     const cleared = new Set<string>();
@@ -104,7 +113,8 @@ export function BlockBlastDay92() {
     const cell = rect.width / SIZE;
     const col = Math.floor((clientX - rect.left) / cell - (Math.max(...shape.map(r => r.length)) - 1) / 2);
     const row = Math.floor((clientY - rect.top) / cell - (shape.length - 1) / 2);
-    const next = { index, x: clientX, y: clientY, row, col, valid: fits(game.board, shape, row, col) };
+    const color = dragRef.current?.index === index ? dragRef.current.color : Math.floor(Math.random() * COLORS.length) + 1;
+    const next = { index, x: clientX, y: clientY, row, col, valid: fits(game.board, shape, row, col), color };
     dragRef.current = next;
     setDrag(next);
   };
@@ -114,7 +124,7 @@ export function BlockBlastDay92() {
     const move = (event: PointerEvent) => updateDrag(drag.index, event.clientX, event.clientY);
     const up = (event: PointerEvent) => {
       const current = dragRef.current;
-      if (current) commitPlacement(current.index, current.row, current.col);
+      if (current) commitPlacement(current.index, current.row, current.col, current.color);
       setDrag(null);
       dragRef.current = null;
     };
@@ -135,7 +145,7 @@ export function BlockBlastDay92() {
     dragRef.current = null;
     setClearing([]);
     setBusy(false);
-    setHint("¡Nueva partida! Llega a 1.000 puntos para descubrir la foto.");
+    setHint("¡Nueva partida! Llega a 100.000 puntos para descubrir la foto.");
   };
   const dragShape = drag ? game.pieces[drag.index] : null;
   const previewCells = new Set<string>();
@@ -163,15 +173,16 @@ export function BlockBlastDay92() {
     </div>
     <div className="mt-5 flex items-center justify-between rounded-2xl border border-[#8b5c37] bg-[#3b2117]/80 px-4 py-3 shadow-inner">
       <div><p className="text-[9px] font-bold tracking-[.2em] text-[#c4a06d]">PUNTOS</p><p className="font-mono text-4xl font-black tabular-nums text-[#13c5c6] drop-shadow-[0_0_8px_#0c9fa7] sm:text-5xl">{game.score.toLocaleString("es-ES")}</p></div>
-      <div className="text-right"><p className="text-[9px] font-bold tracking-[.2em] text-slate-400">OBJETIVO · 1.000</p><div className="mt-2 h-2 w-32 overflow-hidden rounded-full bg-[#24130d]"><div className="h-full rounded-full bg-[#17c6c6] transition-all duration-500" style={{width:Math.min(100,game.score/TARGET*100)+"%"}} /></div></div>
+      <div className="text-right"><p className="text-[9px] font-bold tracking-[.2em] text-slate-400">OBJETIVO · 100.000</p><div className="mt-2 h-2 w-32 overflow-hidden rounded-full bg-[#24130d]"><div className="h-full rounded-full bg-[#17c6c6] transition-all duration-500" style={{width:Math.min(100,game.score/TARGET*100)+"%"}} /></div></div>
     </div>
     <div ref={boardRef} className="relative mt-4 grid aspect-square w-full grid-cols-8 gap-[3px] rounded-[9px] border-2 border-[#875637] bg-[#2b170f] p-[5px] shadow-[0_8px_18px_#1b0c07aa,inset_0_0_12px_#160a06] sm:gap-1 sm:p-2" style={{touchAction:"none"}}>
       {game.board.flatMap((line,y)=>line.map((value,x)=>{
         const key=y+":"+x;
         const preview=previewCells.has(key);
         const previewValid=drag?.valid ?? false;
-        const color=preview && previewValid ? COLORS[drag!.index%COLORS.length] : value ? COLORS[value-1] : "";
-        return <div key={key} className={`relative aspect-square min-w-0 overflow-hidden rounded-[5px] sm:rounded-[7px] ${clearing.includes(key)?"bb-clearing":""}`} style={{background:color? `linear-gradient(145deg,${color},${color}bb)` : "transparent",boxShadow:color?"inset 1px 1px 2px #fff0b8,inset -2px -2px 3px #755126,0 2px 3px #1e0e0755":"inset 1px 1px 2px #1c0d08,inset -1px -1px 1px #70462d",transition:"background .12s ease"}}>
+        const paintValue=preview && previewValid ? drag!.color : value;
+        const paint=paintValue ? BLOCK_PAINTS[paintValue-1] : null;
+        return <div key={key} className={`relative aspect-square min-w-0 overflow-hidden rounded-[5px] sm:rounded-[7px] ${clearing.includes(key)?"bb-clearing":""}`} style={{background:paint?.background ?? "transparent",boxShadow:paint?.shadow ?? "inset 1px 1px 2px #1c0d08,inset -1px -1px 1px #70462d",transition:"background .18s ease, box-shadow .18s ease"}}>
           {value>0 && <span className="pointer-events-none absolute inset-[1px] rounded-[4px] border border-white/30" />}
           {preview && <span className={`pointer-events-none absolute inset-0 rounded-[5px] border-2 ${previewValid?"border-white/90":"border-rose-400"}`} />}
         </div>;
@@ -182,7 +193,7 @@ export function BlockBlastDay92() {
     {drag && dragShape && <div className="pointer-events-none fixed z-[100] -translate-x-1/2" style={{left:drag.x,top:Math.max(8,drag.y-(dragShape.length*Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82))-30))}}>
       <div className="rounded-2xl border border-white/80 bg-slate-900/90 p-2.5 shadow-[0_12px_35px_rgba(15,23,42,.38)] backdrop-blur-sm">
         <div className="grid gap-[3px]" style={{gridTemplateColumns:`repeat(${Math.max(...dragShape.map(line=>line.length))}, ${Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82))}px)`}}>
-          {dragShape.flatMap((line,y)=>line.map((v,x)=><span key={y+"-"+x} className="block rounded-[5px]" style={{width:Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82)),height:Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82)),background:v?(drag.valid?COLORS[drag.index%COLORS.length]:"#fb7185"):"transparent",boxShadow:v?"inset 0 1px 2px #ffffffbb,0 3px 7px #00000035":"none",border:v?"1px solid #ffffff55":"none"}} />))}
+          {dragShape.flatMap((line,y)=>line.map((v,x)=><span key={y+"-"+x} className="block rounded-[5px]" style={{width:Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82)),height:Math.max(20,Math.min(34,(boardRef.current?.getBoundingClientRect().width ?? 320)/SIZE*.82)),background:v?(drag.valid?BLOCK_PAINTS[drag.color-1].background:"#fb7185"):"transparent",boxShadow:v?(drag.valid?BLOCK_PAINTS[drag.color-1].shadow:"0 0 10px #fb7185"):"none",border:v?"1px solid #ffffff55":"none"}} />))}
         </div>
       </div>
     </div>}
@@ -190,12 +201,12 @@ export function BlockBlastDay92() {
       {game.pieces.map((shape,i)=><div key={i} className="flex min-h-[104px] items-center justify-center">
         {shape && <button type="button" aria-label="Arrastrar pieza al tablero" disabled={busy} onPointerDown={e=>{e.preventDefault();updateDrag(i,e.clientX,e.clientY);}} className="bb-piece rounded-xl p-2 transition-transform hover:scale-105 active:scale-95 disabled:opacity-30">
           <div className="grid gap-[4px]" style={{gridTemplateColumns:`repeat(${Math.max(...shape.map(r=>r.length))}, clamp(15px,4.4vw,25px))`}}>
-            {shape.flatMap((line,y)=>line.map((v,x)=><span key={y+"-"+x} className="block rounded-[5px]" style={{width:"clamp(15px,4.4vw,25px)",height:"clamp(15px,4.4vw,25px)",background:v?"linear-gradient(145deg,#f3d994 0%,#d7b66c 42%,#9f783b 100%)":"transparent",boxShadow:v?"inset 1px 1px 2px #fff0b8,inset -2px -2px 3px #755126,0 2px 4px #1e0e0755":"none"}} />))}
+            {shape.flatMap((line,y)=>line.map((v,x)=><span key={y+"-"+x} className="block rounded-[5px]" style={{width:"clamp(15px,4.4vw,25px)",height:"clamp(15px,4.4vw,25px)",background:v?BLOCK_PAINTS[i%BLOCK_PAINTS.length].background:"transparent",boxShadow:v?BLOCK_PAINTS[i%BLOCK_PAINTS.length].shadow:"none"}} />))}
           </div>
         </button>}
       </div>)}
     </div>}
-    {won ? <div className="mt-5 rounded-3xl bg-sky-50 p-4 text-center"><p className="text-2xl font-black text-sky-700">¡RECUERDO DESBLOQUEADO! 🩵</p><p className="mt-1 text-sm text-slate-600">Has conseguido los 1.000 puntos.</p><img src={REVEAL_PHOTO} alt="Foto especial desbloqueada" className="mt-4 max-h-[560px] w-full rounded-2xl object-contain" /><button onClick={restart} className="mt-4 rounded-full bg-slate-900 px-6 py-3 text-sm font-bold text-white">Volver a jugar</button></div> : game.over ? <div className="mt-4 rounded-2xl bg-rose-50 p-4 text-center"><p className="text-xl font-black">¡No quedan movimientos!</p><p className="mt-1 text-sm text-slate-600">Te faltan {Math.max(0,TARGET-game.score)} puntos para descubrir la foto.</p><button onClick={restart} className="mt-3 rounded-full bg-slate-900 px-5 py-2 font-bold text-white">Reintentar</button></div> : <div className="mt-4 flex items-center justify-between"><p className="text-[10px] font-medium text-[#c4a06d]">RÉCORD · {Math.max(best,game.score).toLocaleString("es-ES")}</p><button onClick={restart} className="rounded-full border border-[#9a7047] bg-[#70462b] px-4 py-2 text-xs font-bold text-[#f4dca8] transition hover:bg-[#805333]">Reiniciar</button></div>}
+    {won ? <div className="mt-5 rounded-3xl bg-sky-50 p-4 text-center"><p className="text-2xl font-black text-sky-700">¡RECUERDO DESBLOQUEADO! 🩵</p><p className="mt-1 text-sm text-slate-600">Has conseguido los 100.000 puntos.</p><img src={REVEAL_PHOTO} alt="Foto especial desbloqueada" className="mt-4 max-h-[560px] w-full rounded-2xl object-contain" /><button onClick={restart} className="mt-4 rounded-full bg-slate-900 px-6 py-3 text-sm font-bold text-white">Volver a jugar</button></div> : game.over ? <div className="mt-4 rounded-2xl bg-rose-50 p-4 text-center"><p className="text-xl font-black">¡No quedan movimientos!</p><p className="mt-1 text-sm text-slate-600">Te faltan {Math.max(0,TARGET-game.score).toLocaleString("es-ES")} puntos para descubrir la foto.</p><button onClick={restart} className="mt-3 rounded-full bg-slate-900 px-5 py-2 font-bold text-white">Reintentar</button></div> : <div className="mt-4 flex items-center justify-between"><p className="text-[10px] font-medium text-[#c4a06d]">RÉCORD · {Math.max(best,game.score).toLocaleString("es-ES")}</p><button onClick={restart} className="rounded-full border border-[#9a7047] bg-[#70462b] px-4 py-2 text-xs font-bold text-[#f4dca8] transition hover:bg-[#805333]">Reiniciar</button></div>}
     <p className="mt-4 text-center text-[9px] font-semibold tracking-[.18em] text-[#b58a5d]">DESLIZA LAS PIEZAS HASTA EL TABLERO</p>
   </div>;
 }
