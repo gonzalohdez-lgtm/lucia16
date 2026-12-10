@@ -25,7 +25,7 @@ type Shape = number[][];
 type Game = { board: number[][]; pieces: (Shape | null)[]; score: number; over: boolean };
 type Drag = { index: number; x: number; y: number; row: number; col: number; valid: boolean; color: number };
 const emptyBoard = () => Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
-const previewHeightOffset = (_shape: Shape, previewCell: number) => previewCell * 0;
+const previewHeightOffset = (shape: Shape, _previewCell: number) => Math.max(0, shape.length - 1) * 3;
 const randomShape = (): Shape => SHAPES[Math.floor(Math.random() * SHAPES.length)]!;
 const newGame = (): Game => ({ board: emptyBoard(), pieces: [randomShape(), randomShape(), randomShape()], score: 0, over: false });
 const fits = (board: number[][], shape: Shape, row: number, col: number) =>
