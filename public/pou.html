@@ -97,6 +97,8 @@ const def={min:8*60,h:50,a:50,hy:50,e:50,coins:0,earned:0,asleep:false,bathM:fal
 let S=Object.assign({},def,JSON.parse(localStorage.getItem(K)||localStorage.getItem('mochi-romantico-v2')||'{}'));
 S.sleepTicks=S.sleepTicks||0;S.sleepIsNap=!!S.sleepIsNap;S.accessories=S.accessories||{hat:'',eyes:'',neck:''};S.accessorySizes=S.accessorySizes||{hat:100,eyes:100,neck:100};S.accessoryPositions=S.accessoryPositions||{hat:{x:50,y:12},eyes:{x:50,y:50},neck:{x:50,y:85}};S.pettedToday=!!S.pettedToday;S.sleepDoneToday=!!S.sleepDoneToday;
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
+// Ajuste inicial exclusivo del perfil de Lucía: se aplica una sola vez y queda guardado.
+if(new URLSearchParams(location.search).get('profile')==='lucia'&&!S.luciaDay10PresetApplied){S.coins=534;S.day=10;S.luciaDay10PresetApplied=true;save()}
 const STATS=[['h','COMIDA','#f97316'],['hy','DUCHA','#3b82f6'],['a','MIMOS','#ec4899'],['e','SUEÑO','#8b5cf6']];
 const FOODS={manana:[['☕','Café'],['🥐','Dulce']],mediodia:[['🍲','Sopa'],['🍕','Pizza']],noche:[['🍔','Hamburguesa'],['🍗','Pollo']]};
 const hr=()=>Math.floor(S.min/60)%24;
