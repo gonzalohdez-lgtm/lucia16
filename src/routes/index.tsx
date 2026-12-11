@@ -141,7 +141,7 @@ function Advent({ profile }: { profile: "lucia" | "gonzalo" }) {
           <div className={`my-6 w-full ${(selected === 2 || selected === 16) ? "max-w-6xl p-2 sm:p-5" : "max-w-md p-6 md:p-8"} rounded-3xl bg-card shadow-xl`} onClick={(e) => e.stopPropagation()}>
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Día {selectedLabel}</p>
             <div className="mt-3">
-              {days[selected] && <DayContent key={selected} day={days[selected]} onLastSurprise={() => { setSelected(null); setRiver(true); }} />}
+              {days[selected] && <DayContent key={selected} day={days[selected]} profile={profile} onLastSurprise={() => { setSelected(null); setRiver(true); }} />}
             </div>
             <button onClick={() => setSelected(null)} className="pill-button mt-6 border border-border">Cerrar</button>
           </div>
