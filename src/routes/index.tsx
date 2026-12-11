@@ -37,6 +37,7 @@ function Advent({ profile }: { profile: "lucia" | "gonzalo" }) {
 
     // El día 15 permanece cerrado manualmente solo en el perfil de Lucía.
     if (i === 14) return false;
+    if (i === 11) return true; // Día 12 abierto solo para Lucía
 
     const parts = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Europe/Madrid",
