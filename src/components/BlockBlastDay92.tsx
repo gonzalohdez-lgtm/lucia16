@@ -36,8 +36,8 @@ const canPlaceAnywhere = (board: number[][], shape: Shape) =>
   board.some((line, y) => line.some((_, x) => fits(board, shape, y, x)));
 
 export function BlockBlastDay92({ profile }: { profile: "lucia" | "gonzalo" }) {
-  const gameKey = `lg-block-blast-92-${profile}`;
-  const bestKey = `lg-block-blast-92-best-${profile}`;
+  const gameKey = profile === "lucia" ? "lg-block-blast-92-lucia" : "lg-block-blast-92";
+  const bestKey = profile === "lucia" ? "lg-block-blast-92-best-lucia" : "lg-block-blast-92-best";
   const presetKey = "lg-block-blast-92-lucia-49990-preset";
   const [game, setGame] = useState<Game>(() => {
     try {
