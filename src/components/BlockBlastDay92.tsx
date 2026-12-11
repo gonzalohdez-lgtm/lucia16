@@ -35,10 +35,13 @@ const fits = (board: number[][], shape: Shape, row: number, col: number) =>
 const canPlaceAnywhere = (board: number[][], shape: Shape) =>
   board.some((line, y) => line.some((_, x) => fits(board, shape, y, x)));
 
-export function BlockBlastDay92() {
+export function BlockBlastDay92({ profile }: { profile: "lucia" | "gonzalo" }) {
+  const gameKey = `lg-block-blast-92-${profile}`;
+  const bestKey = `lg-block-blast-92-best-${profile}`;
+  const presetKey = "lg-block-blast-92-lucia-49990-preset";
   const [game, setGame] = useState<Game>(() => {
     try {
-      const raw = localStorage.getItem("lg-block-blast-92");
+      const raw = localStorage.getItem(gameKey);
       if (raw) {
         const parsed = JSON.parse(raw) as Game;
         if (parsed.board?.length === SIZE && Array.isArray(parsed.pieces) && parsed.pieces.length === 3) return parsed;
@@ -46,6 +49,18 @@ export function BlockBlastDay92() {
     } catch {}
     return newGame();
   });
+  useEffect(() => {
+    if (profile !== "lucia" || localStorage.getItem(presetKey) === "true") return;
+    try {
+      const raw = localStorage.getItem(gameKey);
+      const current = raw ? JSON.parse(raw) as Game : newGame();
+      const preset = { ...current, score: 49990, over: false };
+      localStorage.setItem(gameKey, JSON.stringify(preset));
+      localStorage.setItem(bestKey, String(Math.max(49990, Number(localStorage.getItem(bestKey) || 0))));
+      localStorage.setItem(presetKey, "true");
+      setGame(preset);
+    } catch {}
+  }, []);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [hint, setHint] = useState("Arrastra una pieza al tablero y suéltala donde quieras.");
   const [clearing, setClearing] = useState<string[]>([]);
@@ -64,13 +79,13 @@ export function BlockBlastDay92() {
   const moveFrame = useRef<number | null>(null);
   const won = game.score >= TARGET;
   const best = useMemo(() => {
-    try { return Number(localStorage.getItem("lg-block-blast-92-best") || 0); } catch { return 0; }
+    try { return Number(localStorage.getItem(bestKey) || 0); } catch { return 0; }
   }, [game.score]);
   const save = (next: Game) => {
     setGame(next);
     try {
-      localStorage.setItem("lg-block-blast-92", JSON.stringify(next));
-      localStorage.setItem("lg-block-blast-92-best", String(Math.max(best, next.score)));
+      localStorage.setItem(gameKey, JSON.stringify(next));
+      localStorage.setItem(bestKey, String(Math.max(best, next.score)));
     } catch {}
   };
 
