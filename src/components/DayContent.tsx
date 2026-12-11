@@ -27,16 +27,16 @@ function Reward({ text }: { text: string }) {
   return <p className="mt-5 rounded-2xl bg-secondary p-4 text-center text-lg animate-in fade-in zoom-in">{text}</p>;
 }
 
-export function DayContent({ day, onLastSurprise }: { day: Day; onLastSurprise: () => void }) {
+export function DayContent({ day, profile, onLastSurprise }: { day: Day; profile: "lucia" | "gonzalo"; onLastSurprise: () => void }) {
   return (
     <div>
       <h2 className="font-serif text-2xl md:text-3xl">{day.title}</h2>
-      <div className="mt-5">{render(day, onLastSurprise)}</div>
+      <div className="mt-5">{render(day, onLastSurprise, profile)}</div>
     </div>
   );
 }
 
-function render(day: Day, onLastSurprise: () => void) {
+function render(day: Day, onLastSurprise: () => void, profile: "lucia" | "gonzalo") {
   switch (day.type) {
     case "worldmap": return <SeekLuciaDay3 />;
     case "wrapped": return <WrappedDay12 />;
@@ -51,7 +51,7 @@ function render(day: Day, onLastSurprise: () => void) {
     case "datesim": return <DateSimulator />;
     case "surprisemachine": return <SurpriseMachine />;
     case "blocks": return <MomentsBlocks />;
-    case "blockblast": return <BlockBlastDay92 />;
+    case "blockblast": return <BlockBlastDay92 profile={profile} />;
     case "bossbattle": return <ChaosBoss />;
     case "stickeralbum": return <StickerAlbum />;
     case "memorymuseum": return <MemoryMuseum />;
