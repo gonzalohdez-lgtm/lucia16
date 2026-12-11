@@ -106,7 +106,7 @@ function Advent({ profile }: { profile: "lucia" | "gonzalo" }) {
             <p className="text-sm font-medium">Día 3 · 🤎 Pou Romántico</p>
             <Button variant="outline" size="icon" aria-label="Cerrar juego" title="Cerrar juego" onClick={() => setSelected(null)}><X /></Button>
           </header>
-          <iframe src="/pou.html" title="Pou Romántico" className="min-h-0 w-full flex-1 border-0" />
+          <iframe src={`/pou.html?profile=${profile}`} title="Pou Romántico" className="min-h-0 w-full flex-1 border-0" />
         </section>
       )}
 
