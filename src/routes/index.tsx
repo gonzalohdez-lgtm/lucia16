@@ -23,6 +23,14 @@ export const Route = createFileRoute("/")({
 
 function Advent({ profile }: { profile: "lucia" | "gonzalo" }) {
   const [selected, setSelected] = useState<number | null>(null);
+  const [santaLuciaOpen, setSantaLuciaOpen] = useState(() => {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Madrid",
+      year: "numeric", month: "numeric", day: "numeric",
+    }).formatToParts(new Date());
+    const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return Number(date.year) === 2026 && Number(date.month) === 12 && Number(date.day) === 13;
+  });
   const [, setClock] = useState(0);
   useEffect(() => {
     const timer = window.setInterval(() => setClock(Date.now()), 1000);
@@ -81,6 +89,15 @@ function Advent({ profile }: { profile: "lucia" | "gonzalo" }) {
 
   return (
     <main className="relative min-h-screen bg-background px-5 py-14 text-foreground">
+      {santaLuciaOpen && (
+        <div role="dialog" aria-modal="true" aria-label="Feliz Santa Lucía" className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/60 p-5 backdrop-blur-sm">
+          <div className="relative w-full max-w-md rounded-3xl border border-sky-200 bg-white px-7 py-10 text-center shadow-2xl">
+            <div className="mb-4 text-5xl" aria-hidden="true">🩵</div>
+            <h2 className="font-serif text-3xl font-semibold tracking-wide text-sky-700 sm:text-4xl">FELIZ SANTA LUCIA AMORRR 🩵</h2>
+            <button type="button" onClick={() => setSantaLuciaOpen(false)} className="mt-8 rounded-full bg-sky-600 px-7 py-3 font-medium text-white shadow-md transition hover:bg-sky-700">Continuar</button>
+          </div>
+        </div>
+      )}
       <button type="button" onClick={() => setNoteOpen(v => !v)} aria-expanded={noteOpen} className="fixed right-4 top-4 z-40 rounded-bl-2xl rounded-br-2xl rounded-tl-2xl border border-pink-200 bg-pink-100 px-4 py-3 text-sm font-medium text-rose-700 shadow-md transition hover:-translate-y-0.5 hover:bg-pink-200 sm:right-6 sm:top-6">💌 Nota secreta</button>
       {noteOpen && <div role="status" className="fixed right-4 top-16 z-40 w-[min(300px,calc(100vw-2rem))] rounded-2xl border border-pink-200 bg-white p-5 text-center text-rose-700 shadow-xl sm:right-6 sm:top-20"><button type="button" aria-label="Cerrar nota" onClick={() => setNoteOpen(false)} className="absolute right-3 top-2 text-lg text-rose-400 hover:text-rose-700">×</button><p className="pt-2 font-serif text-xl">pd: te quiero muchisimo 🩵</p></div>}
       <div className="mx-auto max-w-4xl">
