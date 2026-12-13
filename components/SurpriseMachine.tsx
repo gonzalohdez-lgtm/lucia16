@@ -36,11 +36,17 @@ function Machine({ profile, onClose }: { profile: "lucia" | "gonzalo"; onClose: 
       const scoped = localStorage.getItem(storageKey);
       const legacy = scoped === null ? JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || "null") : null;
       const s = scoped !== null ? JSON.parse(scoped) : legacy;
-      if (s && typeof s === "object") {
+      const resetKey = `${storageKey}-reset-all-balls-v1`;
+      if (profile === "lucia" && localStorage.getItem(resetKey) !== "done") {
+        // One-time full reset for Lucía: every capsule becomes playable again.
+        const next = { opened: [], broken: [] };
+        setSaved(next);
+        localStorage.setItem(storageKey, JSON.stringify(next));
+        localStorage.setItem(resetKey, "done");
+      } else if (s && typeof s === "object") {
         const opened = Array.isArray(s.opened) ? s.opened.filter(valid) : [];
         const broken = Array.isArray(s.broken) ? s.broken.filter(valid) : [];
-        const resetIds = profile === "lucia" ? ["letter1", "wish"] : [];
-        const next = { opened: opened.filter(id => !resetIds.includes(id)), broken: broken.filter(id => !resetIds.includes(id)) };
+        const next = { opened, broken };
         setSaved(next);
         localStorage.setItem(storageKey, JSON.stringify(next));
       }
