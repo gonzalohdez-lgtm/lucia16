@@ -36,7 +36,7 @@ function Machine({ profile, onClose }: { profile: "lucia" | "gonzalo"; onClose: 
       const scoped = localStorage.getItem(storageKey);
       const legacy = scoped === null ? JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || "null") : null;
       const s = scoped !== null ? JSON.parse(scoped) : legacy;
-      const resetKey = `${storageKey}-reset-all-balls-v1`;
+      const resetKey = `${storageKey}-reset-all-balls-v2`;
       if (profile === "lucia" && localStorage.getItem(resetKey) !== "done") {
         // One-time full reset for Lucía: every capsule becomes playable again.
         const next = { opened: [], broken: [] };
@@ -99,6 +99,13 @@ function Machine({ profile, onClose }: { profile: "lucia" | "gonzalo"; onClose: 
     const ok = i === clawQuestions[qIndex]!.answer;
     later(1100, () => {
       if (ok) { setPhase("ready"); flash("¡Correcto! Recoge tu cápsula"); return; }
+      if (profile === "lucia") {
+        // Lucía can retry every missed capsule; never permanently break her balls.
+        setCurrent(undefined);
+        setPhase("nocoin");
+        flash("¡Casi! Esta bola sigue disponible para volver a intentarlo 🩵");
+        return;
+      }
       setPhase("breaking");
       later(700, () => {
         persist({ opened, broken: [...new Set([...broken, ball.id])] });
