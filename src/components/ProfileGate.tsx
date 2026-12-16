@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useServerFn } from "@tanstack/react-start";
 import { loginGameProfile, loadGameProgress, saveGameProgress, logoutGameProfile } from "@/lib/progress.functions";
 import { Button } from "@/components/ui/button";
+import { listControlRequests } from "@/lib/progress.functions";
+import { RelationshipControlPanel } from "@/components/RelationshipControlPanel";
 import { PROFILE_KEY, clearProgress, snapshotProgress, progressChanges, mergeProgress } from "@/lib/progress-keys";
 type Profile = "lucia" | "gonzalo";
 type Session = { profile: Profile; token: string; baseline: Record<string, string> };
@@ -19,6 +21,8 @@ export function ProfileGate({ children }: { children: (profile: Profile) => Reac
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("Guardado en la nube");
+  const [controlUnread, setControlUnread] = useState(0);
+  const [controlInboxOpen, setControlInboxOpen] = useState(false);
   const baseline = useRef<Record<string, string>>({});
   const saving = useRef(false);
   const saveLocalSession = (s: Session, data: Record<string,string>) => localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...s, baseline: data }));
@@ -55,6 +59,19 @@ export function ProfileGate({ children }: { children: (profile: Profile) => Reac
     } catch { setStatus("Sin sincronizar · Reintentar"); return false; }
     finally { saving.current = false; }
   }, [save]);
+  useEffect(() => {
+    if (!session || session.profile !== "gonzalo") { setControlUnread(0); return; }
+    let active = true;
+    const refreshInbox = async () => {
+      try {
+        const result = await loadControlRequests({ data: { profile: "gonzalo", token: session.token } });
+        if (active) setControlUnread(result.requests.filter(item => !item.readAt && !item.attendedAt).length);
+      } catch { /* The inbox can be refreshed manually from day 18.1. */ }
+    };
+    void refreshInbox();
+    const timer = window.setInterval(() => void refreshInbox(), 15000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [session, loadControlRequests]);
   useEffect(() => {
     if (!session) return;
     const timer = window.setInterval(() => void push(session), 2000);
@@ -104,11 +121,18 @@ export function ProfileGate({ children }: { children: (profile: Profile) => Reac
   if (session) return <>
     <div className="flex flex-wrap items-center justify-center gap-2 border-b border-border bg-card px-3 py-2 text-xs text-muted-foreground">
       <span>Jugando como {NAMES[session.profile]}</span>
+      {session.profile === "gonzalo" && <Button variant="outline" size="sm" onClick={() => setControlInboxOpen(true)} aria-label="Abrir buzón de Lucía">🔔 {controlUnread > 0 ? controlUnread : ""}</Button>}
       <Button variant="ghost" size="sm" onClick={() => void push(session)} aria-label="Guardar progreso">{status}</Button>
       <Button variant="outline" size="sm" disabled={busy} onClick={() => void change()}>Cambiar perfil</Button>
       {error && <p role="alert" className="w-full text-center text-destructive">{error}</p>}
     </div>
     {children(session.profile)}
+    {controlInboxOpen && session.profile === "gonzalo" && <div role="dialog" aria-modal="true" aria-label="Buzón privado de Lucía" className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/75 p-3 pt-16 backdrop-blur-sm sm:p-6 sm:pt-20">
+      <div className="relative my-auto w-full max-w-2xl">
+        <Button variant="outline" size="sm" onClick={() => setControlInboxOpen(false)} className="mb-3 ml-auto flex">Cerrar buzón ✕</Button>
+        <RelationshipControlPanel profile="gonzalo" />
+      </div>
+    </div>}
   </>;
   return <main className="flex min-h-screen items-center justify-center bg-background px-5 text-foreground">
     <div className="w-full max-w-sm text-center">
