@@ -84,7 +84,7 @@ async function controlData() {
   const raw = (data.data as Record<string, string>)[CONTROL_KEY];
   let requests: ControlRequest[] = [];
   try { requests = raw ? JSON.parse(raw) as ControlRequest[] : []; } catch { requests = []; }
-  return { row: data, requests };
+  return { row: { data: data.data as Record<string, string>, version: data.version }, requests };
 }
 async function saveControlData(row: { data: Record<string, string>; version: number }, requests: ControlRequest[]) {
   const next = { ...row.data, [CONTROL_KEY]: JSON.stringify(requests) };
