@@ -70,7 +70,6 @@ export const days: Day[] = [
   { type: "photomemory", title: "Encuentra las parejas de nuestras fotos 🩵", reward: "¡Has encontrado todos nuestros recuerdos! 🩵" },
   { type: "roulette", title: "La ruleta de nuestras sorpresas 🎡🩵" },
   { type: "vogue", title: "VOGUE — THE LOVE ISSUE" },
-  { type: "controlpanel", title: "PANEL DE CONTROL DE TU NOVIO/A 🩵" },
   { type: "fortunecookie", title: "Galleta de la fortuna 🥠", message: "Eres lo mejor que me ha pasado" },
   { type: "safe", title: "Caja fuerte secreta 🔐", code: "1303", message: "Si hoy no tienes un buen dia, quiero que recuerdes que no tienes que poder con todo siempre. Puedes estar cansada, triste o de mal humor, que no pasa absolutamente nada. Si quieres hablar, te escucho; si necesitas distraerte, intentaré hacerte reír; y si necesitas un abrazo, te lo doy. No tengo una solución mágica para todo, pero sí muchas ganas de estar a tu lado." },
   { type: "cipher", title: "Archivo 020: La última transmisión 🔐" },
@@ -78,4 +77,5 @@ export const days: Day[] = [
   { type: "wordsearch", title: "Sopa de letras 🩵" },
   { type: "blocks", title: "Los bloques de nuestros momentos 🧱" },
   { type: "blockblast", title: "BLOCK BLAST · Desbloquea nuestro recuerdo 🩵" },
+  { type: "controlpanel", title: "PANEL DE CONTROL DE TU NOVIO/A 🩵" },
 ];
