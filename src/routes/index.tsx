@@ -43,8 +43,9 @@ function Advent({ profile }: { profile: "lucia" | "gonzalo" }) {
     // El perfil de Gonzalo tiene todos los días abiertos.
     if (profile === "gonzalo") return true;
 
-    // Día 15 abierto manualmente para ambos perfiles.
-    if (i === 14) return true;
+    // Aperturas manuales para ambos perfiles.
+    if (i === 14) return true; // Día 15
+    if (i === 16) return true; // Día 17
     if (i === 11) return true; // Día 12 abierto solo para Lucía
     if (i === 12) return true; // Día 13 abierto solo para Lucía
 
