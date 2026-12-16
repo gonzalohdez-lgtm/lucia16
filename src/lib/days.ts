@@ -37,7 +37,8 @@ export type Day =
   | { type: "stickeralbum"; title: string }
   | { type: "memorymuseum"; title: string }
   | { type: "blocks"; title: string }
-  | { type: "blockblast"; title: string };
+  | { type: "blockblast"; title: string }
+  | { type: "controlpanel"; title: string };
 
 export const dayIcons: Record<Day["type"], string> = {
   cooking: "👨‍🍳",
@@ -69,6 +70,7 @@ export const days: Day[] = [
   { type: "photomemory", title: "Encuentra las parejas de nuestras fotos 🩵", reward: "¡Has encontrado todos nuestros recuerdos! 🩵" },
   { type: "roulette", title: "La ruleta de nuestras sorpresas 🎡🩵" },
   { type: "vogue", title: "VOGUE — THE LOVE ISSUE" },
+  { type: "controlpanel", title: "PANEL DE CONTROL DE TU NOVIO/A 🩵" },
   { type: "fortunecookie", title: "Galleta de la fortuna 🥠", message: "Eres lo mejor que me ha pasado" },
   { type: "safe", title: "Caja fuerte secreta 🔐", code: "1303", message: "Si hoy no tienes un buen dia, quiero que recuerdes que no tienes que poder con todo siempre. Puedes estar cansada, triste o de mal humor, que no pasa absolutamente nada. Si quieres hablar, te escucho; si necesitas distraerte, intentaré hacerte reír; y si necesitas un abrazo, te lo doy. No tengo una solución mágica para todo, pero sí muchas ganas de estar a tu lado." },
   { type: "cipher", title: "Archivo 020: La última transmisión 🔐" },
