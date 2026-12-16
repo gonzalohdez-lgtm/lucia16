@@ -67,7 +67,10 @@ function Advent({ profile }: { profile: "lucia" | "gonzalo" }) {
       ));
     }
 
-    // El día añadido 18.1 sigue la disponibilidad del día 18.\n    if (i === 24) i = 17;\n\n    // Los días añadidos 7.1 y 9.1 siguen la disponibilidad de sus días principales.
+    // El día añadido 18.1 sigue la disponibilidad del día 18.
+    if (i === 24) i = 17;
+
+    // Los días añadidos 7.1 y 9.1 siguen la disponibilidad de sus días principales.
     if (i === 21) i = 6;
     if (i === 22) i = 8;
 
@@ -79,7 +82,8 @@ function Advent({ profile }: { profile: "lucia" | "gonzalo" }) {
   const extra: Record<number, { label: string; after: number }> = {
     21: { label: "7.1", after: 6 },
     22: { label: "9.1", after: 8 },
-    23: { label: "9.2", after: 8 },\n    24: { label: "18.1", after: 17 },
+    23: { label: "9.2", after: 8 },
+    24: { label: "18.1", after: 17 },
   };
   const calendarItems = days.map((day, index) => ({ day, index, label: String(index + 1) }))
     .filter(item => !extra[item.index])
