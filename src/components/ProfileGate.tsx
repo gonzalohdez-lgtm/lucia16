@@ -13,7 +13,8 @@ function restore(progress: Record<string, string>) {
   Object.entries(mergeProgress({}, progress)).forEach(([k,v]) => localStorage.setItem(k,v));
 }
 export function ProfileGate({ children }: { children: (profile: Profile) => ReactNode }) {
-  const login = useServerFn(loginGameProfile), load = useServerFn(loadGameProgress), save = useServerFn(saveGameProgress), logout = useServerFn(logoutGameProfile);\n  const loadControlRequests = useServerFn(listControlRequests);
+  const login = useServerFn(loginGameProfile), load = useServerFn(loadGameProgress), save = useServerFn(saveGameProgress), logout = useServerFn(logoutGameProfile);
+  const loadControlRequests = useServerFn(listControlRequests);
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [picked, setPicked] = useState<Profile | null>(null);
