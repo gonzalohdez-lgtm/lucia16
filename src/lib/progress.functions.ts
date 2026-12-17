@@ -26,3 +26,7 @@ export const listControlRequests = createServerFn({ method: "POST" })
 export const updateControlRequest = createServerFn({ method: "POST" })
  .inputValidator(z.object({ profile: z.literal("gonzalo"), token: z.string().uuid(), requestId: z.string().uuid(), status: z.enum(["read", "attended"]) }))
  .handler(async ({ data }) => { const { setControlRequestStatus } = await import("./progress.server"); return setControlRequestStatus(data.profile, data.token, data.requestId, data.status); });
+
+export const resetControlRequests = createServerFn({ method: "POST" })
+ .inputValidator(z.object({ profile: z.literal("gonzalo"), token: z.string().uuid() }))
+ .handler(async ({ data }) => { const { clearControlRequests } = await import("./progress.server"); return clearControlRequests(data.profile, data.token); });
