@@ -15,3 +15,14 @@ export const saveGameProgress = createServerFn({ method: "POST" })
 export const logoutGameProfile = createServerFn({ method: "POST" })
  .inputValidator(auth)
  .handler(async ({ data }) => { const { logoutProfile } = await import("./progress.server"); return logoutProfile(data.profile, data.token); });
+
+const controlAction = z.enum(["hug", "silence", "love", "dinner", "kisses", "attention", "pamper"]);
+export const createControlRequest = createServerFn({ method: "POST" })
+ .inputValidator(z.object({ profile: z.literal("lucia"), token: z.string().uuid(), action: controlAction }))
+ .handler(async ({ data }) => { const { addControlRequest } = await import("./progress.server"); return addControlRequest(data.profile, data.token, data.action); });
+export const listControlRequests = createServerFn({ method: "POST" })
+ .inputValidator(z.object({ profile: z.literal("gonzalo"), token: z.string().uuid() }))
+ .handler(async ({ data }) => { const { getControlRequests } = await import("./progress.server"); return getControlRequests(data.profile, data.token); });
+export const updateControlRequest = createServerFn({ method: "POST" })
+ .inputValidator(z.object({ profile: z.literal("gonzalo"), token: z.string().uuid(), requestId: z.string().uuid(), status: z.enum(["read", "attended"]) }))
+ .handler(async ({ data }) => { const { setControlRequestStatus } = await import("./progress.server"); return setControlRequestStatus(data.profile, data.token, data.requestId, data.status); });

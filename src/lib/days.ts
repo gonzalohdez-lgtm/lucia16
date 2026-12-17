@@ -37,7 +37,8 @@ export type Day =
   | { type: "stickeralbum"; title: string }
   | { type: "memorymuseum"; title: string }
   | { type: "blocks"; title: string }
-  | { type: "blockblast"; title: string };
+  | { type: "blockblast"; title: string }
+  | { type: "controlpanel"; title: string };
 
 export const dayIcons: Record<Day["type"], string> = {
   cooking: "👨‍🍳",
@@ -47,7 +48,7 @@ export const dayIcons: Record<Day["type"], string> = {
   vogue: "📰",
    arcadefight: "🥊", surprisemachine: "🕹️",
   message: "💌", quiz: "✍🏽", scratch: "🎟️", memory: "🧠", photomemory: "📸", photodates: "🗓️", surprisechoice: "❓", roulette: "🎡", couplequestions: "💭", gift: "🎁",
-  riddle: "🔍", reasons: "🩵", coupon: "✂️", letter: "✉️", racing: "🏎️", puzzle: "🧩", journey: "💍", wordsearch: "🔠", fortunecookie: "🥠", safe: "🔐", relationshipclock: "⏱️", lovecompass: "🧭", cipher: "📡", cupido: "🕵️", datesim: "🎮", bossbattle: "👾", memorymuseum: "🖼️", stickeralbum: "🏆", blocks: "🧱", blockblast: "🧩",
+  riddle: "🔍", reasons: "🩵", coupon: "✂️", letter: "✉️", racing: "🏎️", puzzle: "🧩", journey: "💍", wordsearch: "🔠", fortunecookie: "🥠", safe: "🔐", relationshipclock: "⏱️", lovecompass: "🧭", cipher: "📡", cupido: "🕵️", datesim: "🎮", bossbattle: "👾", memorymuseum: "🖼️", stickeralbum: "🏆", blocks: "🧱", blockblast: "🧩", controlpanel: "🎛️",
 };
 
 // Días 1–20: contenido provisional (se sustituye por el de la web original).
@@ -76,4 +77,5 @@ export const days: Day[] = [
   { type: "wordsearch", title: "Sopa de letras 🩵" },
   { type: "blocks", title: "Los bloques de nuestros momentos 🧱" },
   { type: "blockblast", title: "BLOCK BLAST · Desbloquea nuestro recuerdo 🩵" },
+  { type: "controlpanel", title: "PANEL DE CONTROL DE TU NOVIO/A 🩵" },
 ];

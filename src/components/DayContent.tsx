@@ -18,6 +18,7 @@ import { RelationshipClock } from "@/components/RelationshipClock";
 import { LoveCompass } from "@/components/LoveCompass";
 import { SurpriseMachine } from "@/components/SurpriseMachine";
 import { Day5Cooking } from "@/components/Day5Cooking";
+import { RelationshipControlPanel } from "@/components/RelationshipControlPanel";
 import { photos, stickerPhotos } from "@/lib/media";
 
 const btn = "pill-button pill-dark";
@@ -41,6 +42,7 @@ function render(day: Day, onLastSurprise: () => void, profile: "lucia" | "gonzal
     case "worldmap": return <SeekLuciaDay3 />;
     case "wrapped": return <WrappedDay12 />;
     case "vogue": return <VogueDay17 />;
+    case "controlpanel": return <RelationshipControlPanel profile={profile} />;
     case "message": return <p className="whitespace-pre-line text-lg leading-relaxed">{day.text}</p>;
     case "quiz": return <Quiz day={day} />;
     case "scratch": return <Scratch prize={day.prize} />;
