@@ -129,3 +129,17 @@ export async function setControlRequestStatus(profile: Profile, token: string, r
   }
   throw new Error("Hay otra actualización en curso. Vuelve a intentarlo.");
 }
+
+export async function clearControlRequests(profile: Profile, token: string) {
+  await authorize(profile, token);
+  if (profile !== "gonzalo") throw new Error("Perfil no autorizado.");
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { row } = await controlData();
+    const next = { ...row.data };
+    delete next[CONTROL_KEY];
+    const saved = await supabaseAdmin.from("game_progress").update({ data: next, version: row.version + 1, updated_at: new Date().toISOString() }).eq("profile", "lucia").eq("version", row.version).select("profile").maybeSingle();
+    if (saved.error) throw new Error("No se pudo reiniciar el buzón.");
+    if (saved.data) return { ok: true, requests: [] };
+  }
+  throw new Error("Hay otra actualización en curso. Vuelve a intentarlo.");
+}
