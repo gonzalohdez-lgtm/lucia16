@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { createControlRequest, listControlRequests, updateControlRequest } from "@/lib/progress.functions";
+import { createControlRequest, listControlRequests, updateControlRequest, resetControlRequests } from "@/lib/progress.functions";
 
 type Profile = "lucia" | "gonzalo";
 type Action = "hug" | "silence" | "love" | "dinner" | "kisses" | "attention" | "pamper";
@@ -27,6 +27,7 @@ export function RelationshipControlPanel({ profile }: { profile: Profile }) {
   const createRequest = useServerFn(createControlRequest);
   const loadRequests = useServerFn(listControlRequests);
   const updateRequest = useServerFn(updateControlRequest);
+  const resetRequests = useServerFn(resetControlRequests);
   const [token, setToken] = useState<string | null>(null);
   const [result, setResult] = useState<{ action: Action; title: string } | null>(null);
   const [countdown, setCountdown] = useState(10);
@@ -70,6 +71,13 @@ export function RelationshipControlPanel({ profile }: { profile: Profile }) {
       setRequests(data.requests as RequestItem[]);
     } catch (e) { setError(e instanceof Error ? e.message : "No se pudo actualizar la petición."); }
   };
+  const resetInbox = async () => {
+    if (!token || profile !== "gonzalo" || !window.confirm("¿Vaciar por completo el buzón? Se borrarán todos los avisos y no se podrán recuperar.")) return;
+    setLoading(true);
+    try { await resetRequests({ data: { profile: "gonzalo", token } }); setRequests([]); setFilter("all"); setError(""); }
+    catch (e) { setError(e instanceof Error ? e.message : "No se pudo reiniciar el buzón."); }
+    finally { setLoading(false); }
+  };
   const unread = requests.filter(item => !item.readAt && !item.attendedAt).length;
   const visible = useMemo(() => requests.filter(item => filter === "all" || (filter === "pending" ? !item.attendedAt : !!item.attendedAt)), [filter, requests]);
 
@@ -108,7 +116,7 @@ export function RelationshipControlPanel({ profile }: { profile: Profile }) {
 
   return <section className="rounded-[2rem] border border-sky-200/70 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-4 text-slate-100 shadow-xl sm:p-6">
     <div className="flex items-center justify-between gap-3"><div><p className="font-mono text-[10px] tracking-[.3em] text-cyan-300">L&G · PRIVATE INBOX</p><h3 className="mt-2 text-2xl font-black">CENTRO DE AVISOS</h3><p className="mt-1 text-xs text-slate-400">Peticiones enviadas desde la cabina de Lucía.</p></div><div className="relative rounded-2xl border border-cyan-300/30 bg-cyan-300/10 p-3 text-3xl">🔔{unread > 0 && <span className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-rose-600 px-1 text-xs font-black text-white">{unread}</span>}</div></div>
-    <div className="mt-5 flex flex-wrap gap-2">{(["all", "pending", "attended"] as const).map(value=><button key={value} type="button" onClick={()=>setFilter(value)} className={"rounded-full px-3 py-2 text-xs "+(filter===value?"bg-cyan-300 text-slate-950":"border border-white/15 bg-white/5 text-slate-300")}>{value==="all"?"Todas":value==="pending"?"Pendientes":"Atendidas"}</button>)}<button type="button" onClick={()=>void refresh()} className="ml-auto rounded-full border border-white/15 px-3 py-2 text-xs text-cyan-200">{loading?"Actualizando…":"↻ Actualizar"}</button></div>
+    <div className="mt-5 flex flex-wrap gap-2">{(["all", "pending", "attended"] as const).map(value=><button key={value} type="button" onClick={()=>setFilter(value)} className={"rounded-full px-3 py-2 text-xs "+(filter===value?"bg-cyan-300 text-slate-950":"border border-white/15 bg-white/5 text-slate-300")}>{value==="all"?"Todas":value==="pending"?"Pendientes":"Atendidas"}</button>)}<button type="button" onClick={()=>void refresh()} className="ml-auto rounded-full border border-white/15 px-3 py-2 text-xs text-cyan-200">{loading?"Actualizando…":"↻ Actualizar"}</button><button type="button" disabled={loading || requests.length===0} onClick={()=>void resetInbox()} className="rounded-full border border-rose-300/30 px-3 py-2 text-xs text-rose-200 disabled:opacity-40">Vaciar buzón</button></div>
     {error && <p className="mt-3 rounded-xl bg-rose-950/60 p-3 text-xs text-rose-200" role="alert">{error}</p>}
     <div className="mt-4 space-y-3">
       {visible.length===0 ? <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center"><div className="text-4xl">📭</div><p className="mt-3 font-semibold">{loading?"Cargando peticiones…":"Todavía no hay avisos"}</p><p className="mt-1 text-xs text-slate-400">Cuando Lucía pulse un botón, aparecerá aquí.</p></div> : visible.map(item=><article key={item.id} className="rounded-2xl border border-white/10 bg-white/[.06] p-4">
